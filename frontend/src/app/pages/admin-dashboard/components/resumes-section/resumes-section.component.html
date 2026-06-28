@@ -1,0 +1,75 @@
+<c-card class="admin-section-card">
+  <c-card-body>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="card-title mb-0">Hojas de vida</h5>
+      <c-badge color="light" shape="rounded-pill">{{ resumes.length }}</c-badge>
+    </div>
+    <div class="dashboard-create-box mb-4">
+      <h6 class="mb-3">Crear hoja de vida</h6>
+      <div class="row g-3">
+        <div class="col-md-3"><input cFormControl sizing="sm" type="text" [(ngModel)]="newResume.slug" placeholder="Slug" /></div>
+        <div class="col-md-3"><input cFormControl sizing="sm" type="text" [(ngModel)]="newResume.label!.es" placeholder="Etiqueta ES" /></div>
+        <div class="col-md-3"><input cFormControl sizing="sm" type="text" [(ngModel)]="newResume.label!.en" placeholder="Etiqueta EN" /></div>
+        <div class="col-md-3 d-flex align-items-center"><label class="form-check-label d-flex align-items-center gap-2"><input cFormCheckInput type="checkbox" [(ngModel)]="newResume.active" /> Activa</label></div>
+        <div class="col-md-6">
+          <textarea cFormControl rows="3" [(ngModel)]="newResume.description!.es" placeholder="Descripcion ES"></textarea>
+          <div class="d-flex justify-content-between align-items-center mt-1">
+            <app-translate-button [fromText]="newResume.description!.es || ''" [fromLang]="Language.ES" [toLang]="Language.EN" (translated)="newResume.description!.en = $event; translateErrors['newDescEs'] = ''" (translationError)="translateErrors['newDescEs'] = $event" />
+            <small *ngIf="translateErrors['newDescEs']" class="translate-error">{{ translateErrors['newDescEs'] }}</small>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <textarea cFormControl rows="3" [(ngModel)]="newResume.description!.en" placeholder="Descripcion EN"></textarea>
+          <div class="d-flex justify-content-between align-items-center mt-1">
+            <app-translate-button [fromText]="newResume.description!.en || ''" [fromLang]="Language.EN" [toLang]="Language.ES" (translated)="newResume.description!.es = $event; translateErrors['newDescEn'] = ''" (translationError)="translateErrors['newDescEn'] = $event" />
+            <small *ngIf="translateErrors['newDescEn']" class="translate-error">{{ translateErrors['newDescEn'] }}</small>
+          </div>
+        </div>
+        <div class="col-md-8"><input cFormControl sizing="sm" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" (change)="newResumeFileSelected.emit($event)" /></div>
+        <div class="col-md-4 d-flex align-items-center"><span class="small text-muted">{{ newResume.fileName || 'Ningun archivo seleccionado' }}</span></div>
+        <div class="col-12 d-flex justify-content-end"><button cButton color="primary" size="sm" type="button" (click)="createResume.emit()" [disabled]="isActionLoading('resumes-create')">Crear hoja de vida</button></div>
+      </div>
+    </div>
+    <div *ngIf="contentLoading" class="d-flex align-items-center gap-2 text-body-secondary">
+      <c-spinner size="sm" color="primary"></c-spinner>
+      <span>Cargando hojas de vida...</span>
+    </div>
+    <div class="table-responsive" *ngIf="!contentLoading">
+      <table [hover]="true" [striped]="true" cTable *ngIf="resumes.length > 0; else emptyResumes">
+        <thead>
+          <tr>
+            <th>Etiqueta</th>
+            <th>Archivo</th>
+            <th>Tipo MIME</th>
+            <th>Reemplazar archivo</th>
+            <th class="text-end">Activa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of resumes">
+            <td>{{ getContentItemName(item) }}</td>
+            <td>{{ item.fileName || '-' }}</td>
+            <td>{{ item.mimeType || '-' }}</td>
+            <td>
+              <input cFormControl sizing="sm" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" (change)="resumeFileSelected.emit({ item, event: $event })" />
+            </td>
+            <td class="text-end">
+              <input cFormCheckInput type="checkbox" [(ngModel)]="item.active" />
+            </td>
+            <td class="text-end dashboard-actions-cell">
+              <button cButton color="primary" size="sm" type="button" (click)="saveResume.emit(item)" [disabled]="isActionLoading('resumes-save-' + item._id)">
+                Guardar
+              </button>
+              <button cButton color="danger" variant="outline" size="sm" type="button" (click)="deleteResume.emit(item)" [disabled]="isActionLoading('resumes-delete-' + item._id)">
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #emptyResumes>
+        <p class="text-muted mb-0">No se encontraron hojas de vida.</p>
+      </ng-template>
+    </div>
+  </c-card-body>
+</c-card>

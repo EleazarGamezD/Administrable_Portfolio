@@ -1,0 +1,188 @@
+<section>
+  <div class="base-shell">
+    <div class="admin-page-header">
+      <div>
+        <p class="admin-page-kicker">Flujo de proyectos</p>
+        <h2 class="admin-page-title">{{ pageTitle }}</h2>
+        <p class="admin-page-copy mb-0">{{ pageCopy }}</p>
+      </div>
+      <a cButton color="secondary" variant="outline" [routerLink]="['/admin/dashboard/projects']">Volver al listado</a>
+    </div>
+
+    @if (facade.contentError) {
+      <c-alert color="danger">{{ facade.contentError }}</c-alert>
+    }
+    @if (notFound) {
+      <c-alert color="warning">No se encontro el proyecto solicitado.</c-alert>
+    }
+
+    @if (!notFound) {
+      <c-card class="admin-page-surface">
+        <c-card-body>
+          <div class="project-form">
+            <section>
+              <div class="project-form__section">
+                <div class="project-form__section-head">
+                  <h3>Contenido base</h3>
+                  <p>Identidad principal del proyecto en ambos idiomas. El slug se genera automaticamente.</p>
+                </div>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Titulo en espanol</label>
+                    <input cFormControl type="text" name="project-title-es" [(ngModel)]="draft.title!.es" aria-label="Titulo en espanol" required #projectTitleEs="ngModel" />
+                    <app-show-errors [control]="projectTitleEs.control" [requiredField]="'titulo en espanol'" />
+                    <div class="d-flex justify-content-between align-items-center mt-1">
+                      <app-translate-button [fromText]="draft.title!.es || ''" [fromLang]="Language.ES" [toLang]="Language.EN" (translated)="draft.title!.en = $event; translateErrors['titleEs'] = ''" (translationError)="translateErrors['titleEs'] = $event" />
+                      @if (translateErrors['titleEs']) {
+                        <small class="translate-error">{{ translateErrors['titleEs'] }}</small>
+                      }
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Titulo en ingles</label>
+                    <input cFormControl type="text" [(ngModel)]="draft.title!.en" aria-label="Titulo en ingles" />
+                    <div class="d-flex justify-content-between align-items-center mt-1">
+                      <app-translate-button [fromText]="draft.title!.en || ''" [fromLang]="Language.EN" [toLang]="Language.ES" (translated)="draft.title!.es = $event; translateErrors['titleEn'] = ''" (translationError)="translateErrors['titleEn'] = $event" />
+                      @if (translateErrors['titleEn']) {
+                        <small class="translate-error">{{ translateErrors['titleEn'] }}</small>
+                      }
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Resumen en espanol</label>
+                    <textarea cFormControl rows="3" [(ngModel)]="draft.summary!.es" aria-label="Resumen en espanol"></textarea>
+                    <div class="d-flex justify-content-between align-items-center mt-1">
+                      <app-translate-button [fromText]="draft.summary!.es || ''" [fromLang]="Language.ES" [toLang]="Language.EN" (translated)="draft.summary!.en = $event; translateErrors['summaryEs'] = ''" (translationError)="translateErrors['summaryEs'] = $event" />
+                      @if (translateErrors['summaryEs']) {
+                        <small class="translate-error">{{ translateErrors['summaryEs'] }}</small>
+                      }
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Resumen en ingles</label>
+                    <textarea cFormControl rows="3" [(ngModel)]="draft.summary!.en" aria-label="Resumen en ingles"></textarea>
+                    <div class="d-flex justify-content-between align-items-center mt-1">
+                      <app-translate-button [fromText]="draft.summary!.en || ''" [fromLang]="Language.EN" [toLang]="Language.ES" (translated)="draft.summary!.es = $event; translateErrors['summaryEn'] = ''" (translationError)="translateErrors['summaryEn'] = $event" />
+                      @if (translateErrors['summaryEn']) {
+                        <small class="translate-error">{{ translateErrors['summaryEn'] }}</small>
+                      }
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Descripcion en espanol</label>
+                    <textarea cFormControl rows="6" [(ngModel)]="draft.description!.es" aria-label="Descripcion en espanol"></textarea>
+                    <div class="d-flex justify-content-between align-items-center mt-1">
+                      <app-translate-button [fromText]="draft.description!.es || ''" [fromLang]="Language.ES" [toLang]="Language.EN" (translated)="draft.description!.en = $event; translateErrors['descEs'] = ''" (translationError)="translateErrors['descEs'] = $event" />
+                      @if (translateErrors['descEs']) {
+                        <small class="translate-error">{{ translateErrors['descEs'] }}</small>
+                      }
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Descripcion en ingles</label>
+                    <textarea cFormControl rows="6" [(ngModel)]="draft.description!.en" aria-label="Descripcion en ingles"></textarea>
+                    <div class="d-flex justify-content-between align-items-center mt-1">
+                      <app-translate-button [fromText]="draft.description!.en || ''" [fromLang]="Language.EN" [toLang]="Language.ES" (translated)="draft.description!.es = $event; translateErrors['descEn'] = ''" (translationError)="translateErrors['descEn'] = $event" />
+                      @if (translateErrors['descEn']) {
+                        <small class="translate-error">{{ translateErrors['descEn'] }}</small>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section>
+              <div class="project-form__section">
+                <div class="project-form__section-head">
+                  <h3>Imagenes</h3>
+                  <p>Portada y galeria del proyecto.</p>
+                </div>
+                <div class="row g-4">
+                  <div class="col-lg-6">
+                    <label class="form-label">Imagen de portada</label>
+                    @if (mode === 'create') {
+                      <app-add-photo [storageKey]="coverStorageKey" [maxPhotos]="1" [maxMb]="5" [title]="'Portada del proyecto'" [subTitle]="'Selecciona la portada del proyecto'" [label]="'Seleccionar portada'" [hint]="'Arrastra o selecciona una imagen'" [urlsPreviews]="coverPreviewUrls" (assetsChange)="onCoverAssetsChange($event)" (uploadError)="onUploadError($event)">
+                      </app-add-photo>
+                    } @else {
+                      <app-photo-editor [assets]="coverAssets" [maxPhotos]="1" [variant]="'single'" [title]="'Portada del proyecto'" [subTitle]="'Portada actual del proyecto.'" [emptyLabel]="'Agregar portada'" [addButtonLabel]="'Agregar'" [changeButtonLabel]="'Cambiar'" [removeButtonLabel]="'Eliminar'" (assetsChange)="onCoverAssetsChange($event)" (uploadError)="onUploadError($event)"></app-photo-editor>
+                    }
+                  </div>
+                  <div class="col-lg-6">
+                    <label class="form-label">Galeria</label>
+                    @if (mode === 'create') {
+                      <app-add-photo [storageKey]="galleryStorageKey" [maxPhotos]="8" [maxMb]="5" [title]="'Galeria del proyecto'" [subTitle]="'Agrega las imágenes del proyecto'" [label]="'Agregar imagenes'" [hint]="'Arrastra o selecciona imágenes'" [urlsPreviews]="galleryPreviewUrls" (assetsChange)="onGalleryAssetsChange($event)" (uploadError)="onUploadError($event)">
+                      </app-add-photo>
+                    } @else {
+                      <app-photo-editor [assets]="galleryAssets" [maxPhotos]="8" [variant]="'gallery'" [title]="'Galeria del proyecto'" [subTitle]="'Administra la galeria existente con acciones directas.'" [emptyLabel]="'Agregar imagen a la galeria'" [addButtonLabel]="'Agregar'" [changeButtonLabel]="'Cambiar'" [removeButtonLabel]="'Eliminar'" (assetsChange)="onGalleryAssetsChange($event)" (uploadError)="onUploadError($event)"></app-photo-editor>
+                    }
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section>
+              <div class="project-form__section">
+                <div class="project-form__section-head">
+                  <h3>Publicacion</h3>
+                  <p>Skills relacionadas, skill principal, enlaces y estado de publicacion.</p>
+                </div>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <app-skill-picker
+                      [selectedIds]="draft.skillIds ?? []"
+                      [showPrimary]="true"
+                      [primarySkillId]="draft.primarySkillId ?? null"
+                      [panelTitle]="'Skills del proyecto'"
+                      [panelCopy]="'Selecciona skills existentes y marca una como principal.'"
+                      (selectedIdsChange)="onSkillsChange($event)"
+                      (primaryChange)="onPrimarySkillChange($event)"
+                    ></app-skill-picker>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Enlace del proyecto</label>
+                    <input cFormControl type="text" [(ngModel)]="draft.projectLink" aria-label="Enlace del proyecto" placeholder="https://..." />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Enlace al codigo</label>
+                    <input cFormControl type="text" [(ngModel)]="draft.codeLink" aria-label="Enlace al codigo" placeholder="https://github.com/..." />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Estado</label>
+                    <select cFormControl [(ngModel)]="draft.status" aria-label="Estado">
+                      @for (opt of projectStatusOptions; track opt) {
+                        <option [value]="opt.value">{{ opt.label }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Fecha de publicacion</label>
+                    <input cFormControl type="date" [(ngModel)]="draft.publishedAt" aria-label="Fecha de publicacion" />
+                  </div>
+                  <div class="col-md-4 d-flex align-items-end">
+                    <label class="project-featured-toggle" [class.is-checked]="draft.featured">
+                      <input type="checkbox" [(ngModel)]="draft.featured" aria-label="Destacado" />
+                      <span class="project-featured-toggle__track">
+                        <span class="project-featured-toggle__thumb"></span>
+                      </span>
+                      <span class="project-featured-toggle__label">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                        </svg>
+                        Destacado
+                      </span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <div class="project-form__footer">
+              <button cButton color="secondary" variant="outline" type="button" (click)="cancel()">Cancelar</button>
+              <button cButton color="primary" type="button" (click)="submit()" [disabled]="facade.actionLoadingKey !== null">
+                {{ mode === 'create' ? 'Crear proyecto' : 'Guardar cambios' }}
+              </button>
+            </div>
+          </div>
+        </c-card-body>
+      </c-card>
+    }
+  </div>
+</section>

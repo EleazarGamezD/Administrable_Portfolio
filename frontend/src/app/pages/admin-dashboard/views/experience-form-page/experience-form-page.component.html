@@ -1,0 +1,148 @@
+<section>
+  <div class='base-shell'>
+    <div class="admin-page-header">
+      <div>
+        <p class="admin-page-kicker">Timeline Content</p>
+        <h2 class="admin-page-title">{{ pageTitle }}</h2>
+        <p class="admin-page-copy mb-0">{{ pageCopy }}</p>
+      </div>
+      <a cButton color="secondary" variant="outline" [routerLink]="['/admin/dashboard/experience']">Volver al listado</a>
+    </div>
+
+    @if (error) {
+      <c-alert color="danger">{{ error }}</c-alert>
+    }
+    @if (notFound) {
+      <c-alert color="warning">No se encontro la experiencia solicitada.</c-alert>
+    }
+
+    @if (!notFound) {
+      <c-card class="admin-page-surface experience-form-shell">
+        <c-card-body>
+          @if (loading) {
+            <div class="d-flex align-items-center gap-2 text-body-secondary">
+              <span class="spinner-border spinner-border-sm"></span>
+              <span>Cargando experiencia...</span>
+            </div>
+          }
+          @if (!loading) {
+            <div class="experience-editor">
+              <section>
+                <div class="experience-hero">
+                  <div class="experience-hero__copy">
+                    <span class="experience-hero__eyebrow">{{ mode === 'create' ? 'Nueva experiencia' : 'Edicion puntual' }}</span>
+                    <h3>{{ draft.label?.es || 'Define la proxima experiencia laboral' }}</h3>
+                    <p>
+                      Completa labels bilingues, slug y descripcion. El orden de aparicion no se edita aqui:
+                      se organiza desde el listado arrastrando filas.
+                    </p>
+                  </div>
+                  <div class="experience-hero__meta">
+                    <div class="experience-meta-card">
+                      <span>Orden</span>
+                      <strong>{{ mode === 'create' ? 'Se agrega al final' : 'Se conserva hasta que lo muevas' }}</strong>
+                    </div>
+                    <div class="experience-meta-card">
+                      <span>Estado</span>
+                      <strong>Visible en portfolio</strong>
+                    </div>
+                    <div class="experience-meta-card">
+                      <span>Periodo</span>
+                      <strong>
+                        {{ draft.period?.start || 'Inicio' }} - {{ draft.period?.current ? 'Actual' : (draft.period?.end || 'Fin') }}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <div class="experience-editor__grid">
+                <section>
+                  <div class="experience-panel">
+                    <div class="experience-panel__head">
+                      <h3>Datos base</h3>
+                      <p>Nombre de la empresa y rango del cargo. El slug se genera automaticamente en backend.</p>
+                    </div>
+                    <div class="experience-field-grid experience-field-grid--base">
+                      <div class="experience-field experience-field--wide">
+                        <label class="form-label">Nombre de la empresa</label>
+                        <input cFormControl type="text" name="experience-company-name" [ngModel]="companyName" (ngModelChange)="onCompanyNameChange($event)" placeholder="Acme Studio" required #experienceCompanyName="ngModel" />
+                        <app-show-errors [control]="experienceCompanyName.control" [requiredField]="'nombre de la empresa'" />
+                      </div>
+                      <div>
+                        <label class="form-label">Inicio</label>
+                        <input cFormControl type="text" name="experience-period-start" [(ngModel)]="draft.period!.start" placeholder="2025" required #experiencePeriodStart="ngModel" />
+                        <app-show-errors [control]="experiencePeriodStart.control" [requiredField]="'inicio'" />
+                      </div>
+                      <div>
+                        <label class="form-label">Fin</label>
+                        <input cFormControl type="text" name="experience-period-end" [(ngModel)]="draft.period!.end" [disabled]="isCurrentRole" placeholder="2026" [required]="!isCurrentRole" #experiencePeriodEnd="ngModel" />
+                        <app-show-errors [control]="experiencePeriodEnd.control" [requiredField]="'fin'" />
+                      </div>
+                      <div class="experience-current-toggle experience-current-toggle--inline">
+                        <label class="form-label d-block">Estado del cargo</label>
+                        <label class="experience-form__check">
+                          <input cFormCheckInput type="checkbox" [ngModel]="isCurrentRole" (ngModelChange)="onCurrentRoleChange($event)" />
+                          Trabajo actual
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+                <section>
+                  <div class="experience-panel">
+                    <div class="experience-panel__head">
+                      <h3>Descripcion</h3>
+                      <p>Resume el rol y el impacto de forma clara para la timeline publica.</p>
+                    </div>
+                    <div class="experience-field-grid experience-field-grid--textareas">
+                      <div>
+                        <label class="form-label">Descripcion ES</label>
+                        <textarea cFormControl rows="6" [(ngModel)]="draft.description!.es" placeholder="Desarrollador Fullstack, desarrollo de aplicaciones web."></textarea>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                          <app-translate-button [fromText]="draft.description!.es || ''" [fromLang]="Language.ES" [toLang]="Language.EN" (translated)="draft.description!.en = $event; translateErrors['descEs'] = ''" (translationError)="translateErrors['descEs'] = $event" />
+                          @if (translateErrors['descEs']) {
+                            <small class="translate-error">{{ translateErrors['descEs'] }}</small>
+                          }
+                        </div>
+                      </div>
+                      <div>
+                        <label class="form-label">Descripcion EN</label>
+                        <textarea cFormControl rows="6" [(ngModel)]="draft.description!.en" placeholder="Fullstack Developer focused on web applications."></textarea>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                          <app-translate-button [fromText]="draft.description!.en || ''" [fromLang]="Language.EN" [toLang]="Language.ES" (translated)="draft.description!.es = $event; translateErrors['descEn'] = ''" (translationError)="translateErrors['descEn'] = $event" />
+                          @if (translateErrors['descEn']) {
+                            <small class="translate-error">{{ translateErrors['descEn'] }}</small>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          }
+          <!-- Skills técnicas del cargo -->
+          @if (!loading) {
+            <div class="experience-editor__skills mt-3">
+              <div class="experience-panel">
+                <div class="experience-panel__head">
+                  <h3>Skills del cargo</h3>
+                  <p>Selecciona las tecnologías usadas en este trabajo. Solo se usan internamente para generar el CV dinámico.</p>
+                </div>
+                <app-skill-picker [selectedIds]="selectedSkillIds" [showPrimary]="false" [panelTitle]="''" [panelCopy]="''" (selectedIdsChange)="onSkillsChange($event)"></app-skill-picker>
+              </div>
+            </div>
+          }
+          @if (!loading) {
+            <div class="experience-form__footer">
+              <a cButton color="secondary" variant="outline" [routerLink]="['/admin/dashboard/experience']">Cancelar</a>
+              <button cButton color="primary" type="button" (click)="submit()" [disabled]="saving">
+                {{ mode === 'create' ? 'Crear experiencia' : 'Guardar cambios' }}
+              </button>
+            </div>
+          }
+        </c-card-body>
+      </c-card>
+    }
+  </div>
+</section>

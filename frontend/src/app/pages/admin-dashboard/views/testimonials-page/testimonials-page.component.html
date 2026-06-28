@@ -1,0 +1,7 @@
+@if (error) {
+  <c-alert color="danger">{{ error }}</c-alert>
+}
+<div class='base-shell'>
+  <app-testimonials-list [items]="items" [loading]="loading" [pagination]="pagination" (pageChange)="onPageChange($event)">
+  </app-testimonials-list>
+</div>

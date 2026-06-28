@@ -1,0 +1,82 @@
+<div class="skill-picker">
+  <!-- Header -->
+  <div class="skill-picker__header">
+    <div class="skill-picker__header-info">
+      <label class="form-label mb-1">{{ panelTitle }}</label>
+      <p class="skill-picker__copy mb-0">{{ panelCopy }}</p>
+    </div>
+    <div class="skill-picker__header-actions">
+      @if (selectedCount > 0) {
+        <span class="skill-picker__count">
+          {{ selectedCount }} seleccionada{{ selectedCount !== 1 ? 's' : '' }}
+        </span>
+      }
+      <button cButton color="secondary" variant="outline" size="sm" type="button" (click)="toggleLibrary()">
+        {{ showSkillsLibrary ? 'Cerrar gestor' : 'Administrar skills' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Skills grid -->
+  @if (availableSkills.length > 0) {
+    <div class="skill-picker__grid">
+      @for (skill of pagedSkills; track skill) {
+        <div class="skill-picker__card" [class.is-selected]="skill._id && isSelected(skill._id)" [class.is-primary]="skill._id && isPrimary(skill._id)" role="button" tabindex="0" (click)="skill._id && toggleSkill(skill._id)" (keydown.enter)="skill._id && toggleSkill(skill._id)">
+          <div class="skill-picker__card-icon">
+            @if (getSkillIconUrl(skill); as iconUrl) {
+              <img [src]="iconUrl" [alt]="getSkillLabel(skill)" />
+            } @else {
+              <span>{{ getSkillLabel(skill).charAt(0) || '?' }}</span>
+            }
+          </div>
+          <div class="skill-picker__card-body">
+            <strong>{{ getSkillLabel(skill) || 'Skill' }}</strong>
+            @if (showPrimary && skill._id && isPrimary(skill._id)) {
+              <span class="skill-picker__primary-badge">
+                Principal
+              </span>
+            }
+          </div>
+          @if (showPrimary && skill._id && isSelected(skill._id)) {
+            <div class="skill-picker__card-actions">
+              <button type="button" class="skill-picker__set-primary" [class.is-active]="isPrimary(skill._id)" (click)="setPrimary($event, skill._id)">
+                Principal
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+    <!-- Pagination -->
+    @if (totalPages > 1) {
+      <div class="skill-picker__pagination">
+        <span class="skill-picker__total">{{ availableSkills.length }} skills</span>
+        <div class="skill-picker__page-controls">
+          <button cButton color="secondary" variant="outline" size="sm" type="button" [disabled]="!hasPrevPage" (click)="prevPage()">
+            Anterior
+          </button>
+          @for (p of pageNumbers; track p) {
+            <button cButton [color]="p === currentPage ? 'primary' : 'secondary'" [variant]="p === currentPage ? undefined : 'outline'" size="sm" type="button" (click)="goToPage(p)">{{ p }}</button>
+          }
+          <button cButton color="secondary" variant="outline" size="sm" type="button" [disabled]="!hasNextPage" (click)="nextPage()">
+            Siguiente
+          </button>
+        </div>
+      </div>
+    }
+  } @else {
+    <p class="text-body-secondary mb-0">
+      No hay skills creadas todavía.
+      <button cButton color="secondary" variant="ghost" size="sm" type="button" (click)="toggleLibrary()">Crear la primera</button>
+    </p>
+  }
+
+
+  <!-- Skills library (CRUD) -->
+  @if (showSkillsLibrary) {
+    <div class="skill-picker__library">
+      <app-admin-skills-section [sectionTitle]="'Biblioteca de skills'" [createTitle]="'Crear skill'" [emptyMessage]="'No se encontraron skills.'" [skills]="facade.techSkills" [draft]="facade.newContentItems.techSkills" [contentLoading]="facade.contentLoading" [actionLoadingKey]="facade.actionLoadingKey" [hideList]="false" [useTopFormForEdit]="true" (createSkill)="onCreateSkill()" (saveSkill)="onSaveSkill($event)" (deleteSkill)="onDeleteSkill($event)" (draftIconAssetsChange)="facade.onTechSkillDraftIconAssetsChange($event)" (skillIconAssetsChange)="facade.onTechSkillIconAssetsChange($event.skill, $event.assets)" (imageUploadError)="facade.onImageUploadError($event)">
+      </app-admin-skills-section>
+    </div>
+  }
+</div>

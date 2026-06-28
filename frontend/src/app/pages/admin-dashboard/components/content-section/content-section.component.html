@@ -1,0 +1,254 @@
+<c-card class="admin-section-card">
+  <c-card-body>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="card-title mb-0">{{ sectionTitle }}</h5>
+      <c-badge color="light" shape="rounded-pill">Registros: {{ items.length }}</c-badge>
+    </div>
+
+    <div class="dashboard-create-box mb-4" *ngIf="shouldShowCreateBox">
+      <h6 class="mb-3">{{ createTitle }}</h6>
+      <div class="row g-3">
+        <div class="col-md-6 content-section-translatable-field">
+          <input cFormControl sizing="sm" type="text" name="content-draft-label-es" [(ngModel)]="draft.label!.es" [placeholder]="variant === 'education' ? 'Institución ES' : (variant === 'certifications' ? 'Plataforma / emisor ES' : 'Etiqueta ES')" required #contentDraftLabelEs="ngModel" />
+          <app-show-errors [control]="contentDraftLabelEs.control" [requiredField]="variant === 'education' ? 'institucion' : (variant === 'certifications' ? 'plataforma / emisor' : 'etiqueta')" />
+          <app-translate-button [fromText]="draft.label!.es || ''" [fromLang]="Language.ES" [toLang]="Language.EN" (translated)="draft.label!.en = $event; setTranslateError('draftLabelEs', '')" (translationError)="setTranslateError('draftLabelEs', $event)" />
+          <small *ngIf="translateErrors['draftLabelEs']" class="translate-error">{{ translateErrors['draftLabelEs'] }}</small>
+        </div>
+        <div class="col-md-6 content-section-translatable-field">
+          <input cFormControl sizing="sm" type="text" [(ngModel)]="draft.label!.en" [placeholder]="variant === 'education' ? 'Institución EN' : (variant === 'certifications' ? 'Plataforma / issuer EN' : 'Etiqueta EN')" />
+          <app-translate-button [fromText]="draft.label!.en || ''" [fromLang]="Language.EN" [toLang]="Language.ES" (translated)="draft.label!.es = $event; setTranslateError('draftLabelEn', '')" (translationError)="setTranslateError('draftLabelEn', $event)" />
+          <small *ngIf="translateErrors['draftLabelEn']" class="translate-error">{{ translateErrors['draftLabelEn'] }}</small>
+        </div>
+
+        <ng-container [ngSwitch]="variant">
+          <ng-container *ngSwitchCase="'skills'">
+            <div class="col-md-3"><input cFormControl sizing="sm" type="text" [(ngModel)]="draft.value" placeholder="Valor" /></div>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="'experience'">
+            <div class="col-md-3"><input cFormControl sizing="sm" type="number" [(ngModel)]="draft.order" placeholder="Orden" /></div>
+            <div class="col-md-6"><textarea cFormControl rows="3" [(ngModel)]="draft.description!.es" placeholder="Descripcion ES"></textarea></div>
+            <div class="col-md-6"><textarea cFormControl rows="3" [(ngModel)]="draft.description!.en" placeholder="Descripcion EN"></textarea></div>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="'education'">
+            <div class="col-md-6 content-section-translatable-field">
+              <input cFormControl sizing="sm" type="text" name="content-draft-title-es" [(ngModel)]="draft.title!.es" placeholder="Titulo / programa ES" required #contentDraftTitleEs="ngModel" />
+              <app-show-errors [control]="contentDraftTitleEs.control" [requiredField]="'titulo / programa'" />
+              <app-translate-button [fromText]="draft.title!.es || ''" [fromLang]="Language.ES" [toLang]="Language.EN" (translated)="draft.title!.en = $event; setTranslateError('draftTitleEs', '')" (translationError)="setTranslateError('draftTitleEs', $event)" />
+              <small *ngIf="translateErrors['draftTitleEs']" class="translate-error">{{ translateErrors['draftTitleEs'] }}</small>
+            </div>
+            <div class="col-md-6 content-section-translatable-field">
+              <input cFormControl sizing="sm" type="text" [(ngModel)]="draft.title!.en" placeholder="Titulo / programa EN" />
+              <app-translate-button [fromText]="draft.title!.en || ''" [fromLang]="Language.EN" [toLang]="Language.ES" (translated)="draft.title!.es = $event; setTranslateError('draftTitleEn', '')" (translationError)="setTranslateError('draftTitleEn', $event)" />
+              <small *ngIf="translateErrors['draftTitleEn']" class="translate-error">{{ translateErrors['draftTitleEn'] }}</small>
+            </div>
+            <div class="col-md-3 content-section-field">
+              <span>Fecha inicio</span>
+              <input cFormControl sizing="sm" type="date" name="content-draft-period-start" [(ngModel)]="draft.period!.start" required #contentDraftPeriodStart="ngModel" />
+              <app-show-errors [control]="contentDraftPeriodStart.control" [requiredField]="'fecha inicio'" />
+            </div>
+            <div class="col-md-3 content-section-field">
+              <span>Fecha fin</span>
+              <input cFormControl sizing="sm" type="date" name="content-draft-period-end" [(ngModel)]="draft.period!.end" [disabled]="draft.period?.current === true" [required]="draft.period?.current !== true" #contentDraftPeriodEnd="ngModel" />
+              <app-show-errors [control]="contentDraftPeriodEnd.control" [requiredField]="'fecha fin'" />
+            </div>
+            <div class="col-md-3 d-flex align-items-center">
+              <label class="content-section-current-check">
+                <input cFormCheckInput type="checkbox" [ngModel]="draft.period?.current === true" (ngModelChange)="setDraftCurrentPeriod($event)" />
+                <span>Cursando</span>
+              </label>
+            </div>
+            <div class="col-md-3 content-section-field">
+              <span>Orden en CV</span>
+              <input cFormControl sizing="sm" type="number" [(ngModel)]="draft.order" placeholder="0" />
+            </div>
+            <div class="col-md-12"><input cFormControl sizing="sm" type="text" [(ngModel)]="draft.href" placeholder="Link de respaldo (opcional)" /></div>
+            <div class="col-md-6 content-section-translatable-field">
+              <textarea cFormControl rows="3" [(ngModel)]="draft.description!.es" placeholder="Notas ES"></textarea>
+              <app-translate-button [fromText]="draft.description!.es || ''" [fromLang]="Language.ES" [toLang]="Language.EN" (translated)="draft.description!.en = $event; setTranslateError('draftDescEs', '')" (translationError)="setTranslateError('draftDescEs', $event)" />
+              <small *ngIf="translateErrors['draftDescEs']" class="translate-error">{{ translateErrors['draftDescEs'] }}</small>
+            </div>
+            <div class="col-md-6 content-section-translatable-field">
+              <textarea cFormControl rows="3" [(ngModel)]="draft.description!.en" placeholder="Notas EN"></textarea>
+              <app-translate-button [fromText]="draft.description!.en || ''" [fromLang]="Language.EN" [toLang]="Language.ES" (translated)="draft.description!.es = $event; setTranslateError('draftDescEn', '')" (translationError)="setTranslateError('draftDescEn', $event)" />
+              <small *ngIf="translateErrors['draftDescEn']" class="translate-error">{{ translateErrors['draftDescEn'] }}</small>
+            </div>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="'certifications'">
+            <div class="col-md-6 content-section-translatable-field">
+              <input cFormControl sizing="sm" type="text" name="content-draft-cert-title-es" [(ngModel)]="draft.title!.es" placeholder="Certificado ES" required #contentDraftCertTitleEs="ngModel" />
+              <app-show-errors [control]="contentDraftCertTitleEs.control" [requiredField]="'certificado'" />
+              <app-translate-button [fromText]="draft.title!.es || ''" [fromLang]="Language.ES" [toLang]="Language.EN" (translated)="draft.title!.en = $event; setTranslateError('draftCertTitleEs', '')" (translationError)="setTranslateError('draftCertTitleEs', $event)" />
+              <small *ngIf="translateErrors['draftCertTitleEs']" class="translate-error">{{ translateErrors['draftCertTitleEs'] }}</small>
+            </div>
+            <div class="col-md-6 content-section-translatable-field">
+              <input cFormControl sizing="sm" type="text" [(ngModel)]="draft.title!.en" placeholder="Certificado EN" />
+              <app-translate-button [fromText]="draft.title!.en || ''" [fromLang]="Language.EN" [toLang]="Language.ES" (translated)="draft.title!.es = $event; setTranslateError('draftCertTitleEn', '')" (translationError)="setTranslateError('draftCertTitleEn', $event)" />
+              <small *ngIf="translateErrors['draftCertTitleEn']" class="translate-error">{{ translateErrors['draftCertTitleEn'] }}</small>
+            </div>
+            <div class="col-md-3 content-section-field">
+              <span>Fecha emisión</span>
+              <input cFormControl sizing="sm" type="date" [(ngModel)]="draft.metadata!['issuedAt']" />
+            </div>
+            <div class="col-md-2 content-section-field">
+              <span>Orden en CV</span>
+              <input cFormControl sizing="sm" type="number" [(ngModel)]="draft.order" placeholder="0" />
+            </div>
+            <div class="col-md-4 content-section-field">
+              <span>ID credencial</span>
+              <input cFormControl sizing="sm" type="text" [(ngModel)]="draft.metadata!['credentialId']" placeholder="UC-xxxx" />
+            </div>
+            <div class="col-md-12 content-section-field">
+              <span>Link verificable</span>
+              <input cFormControl sizing="sm" type="text" [(ngModel)]="draft.href" placeholder="Link Udemy / Coursera / plataforma" />
+            </div>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="'testimonials'">
+            <div class="col-md-3 d-flex align-items-center"><label class="form-check-label d-flex align-items-center gap-2"><input cFormCheckInput type="checkbox" [(ngModel)]="draft.active" /> Activo</label></div>
+            <div class="col-md-6"><textarea cFormControl rows="3" [(ngModel)]="draft.description!.es" placeholder="Descripcion ES"></textarea></div>
+            <div class="col-md-6"><textarea cFormControl rows="3" [(ngModel)]="draft.description!.en" placeholder="Descripcion EN"></textarea></div>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="'socialLinks'">
+            <div class="col-md-3"><input cFormControl sizing="sm" type="text" [(ngModel)]="draft.icon" placeholder="Icono" /></div>
+            <div class="col-md-9"><input cFormControl sizing="sm" type="text" [(ngModel)]="draft.href" placeholder="Link" /></div>
+          </ng-container>
+        </ng-container>
+
+        <div class="col-12 d-flex justify-content-end"><button cButton color="primary" size="sm" type="button" (click)="createItem.emit()" [disabled]="isActionLoading(resourceKey + '-create')">Crear</button></div>
+      </div>
+    </div>
+
+    <div *ngIf="contentLoading" class="d-flex align-items-center gap-2 text-body-secondary">
+      <c-spinner size="sm" color="primary"></c-spinner>
+      <span>Cargando {{ sectionTitle.toLowerCase() }}...</span>
+    </div>
+
+    <div class="table-responsive" *ngIf="!contentLoading">
+      <table [hover]="true" [striped]="true" cTable *ngIf="items.length > 0; else emptyItems" class="content-section-table" [class.content-section-table--social-links]="variant === 'socialLinks'">
+        <thead>
+          <tr [ngSwitch]="variant">
+            <ng-container *ngSwitchCase="'skills'">
+              <th>Etiqueta</th>
+              <th>Valor</th>
+              <th class="text-end">Activo</th>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'experience'">
+              <th>Etiqueta</th>
+              <th>Descripcion</th>
+              <th class="text-end">Orden</th>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'education'">
+              <th>Institución</th>
+              <th>Título / programa</th>
+              <th>Fechas</th>
+              <th>Link</th>
+              <th class="text-end">Activo</th>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'certifications'">
+              <th>Certificado</th>
+              <th>Plataforma</th>
+              <th>Fecha emisión</th>
+              <th>Credencial</th>
+              <th>Link</th>
+              <th class="text-end">Activo</th>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'testimonials'">
+              <th>Etiqueta</th>
+              <th>Descripcion</th>
+              <th class="text-end">Activo</th>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'socialLinks'">
+              <th>Icono</th>
+              <th>Red social</th>
+              <th>Link</th>
+            </ng-container>
+
+            <th class="text-end content-section-table__actions-header">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of items" [ngSwitch]="variant">
+            <ng-container *ngSwitchCase="'skills'">
+              <td>{{ getContentItemName(item) }}</td>
+              <td><input cFormControl sizing="sm" type="text" [(ngModel)]="item.value" /></td>
+              <td class="text-end"><input cFormCheckInput type="checkbox" [(ngModel)]="item.active" /></td>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'experience'">
+              <td>{{ getContentItemName(item) }}</td>
+              <td>{{ getLocalizedText(item.description) }}</td>
+              <td class="text-end"><input cFormControl sizing="sm" type="number" class="dashboard-number-input" [(ngModel)]="item.order" /></td>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'education'">
+              <td><input cFormControl sizing="sm" type="text" [(ngModel)]="item.label!.es" placeholder="Institución" /></td>
+              <td><input cFormControl sizing="sm" type="text" [(ngModel)]="item.title!.es" placeholder="Título" /></td>
+              <td class="content-section-period-cell">
+                <input cFormControl sizing="sm" type="date" [(ngModel)]="item.period!.start" placeholder="Inicio" />
+                <input cFormControl sizing="sm" type="date" [(ngModel)]="item.period!.end" [disabled]="item.period?.current === true" placeholder="Fin" />
+                <label class="content-section-current-check content-section-current-check--compact">
+                  <input cFormCheckInput type="checkbox" [ngModel]="item.period?.current === true" (ngModelChange)="setItemCurrentPeriod(item, $event)" />
+                  <span>Cursando</span>
+                </label>
+              </td>
+              <td><input cFormControl sizing="sm" type="text" [(ngModel)]="item.href" placeholder="Link" /></td>
+              <td class="text-end"><input cFormCheckInput type="checkbox" [(ngModel)]="item.active" /></td>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'certifications'">
+              <td><input cFormControl sizing="sm" type="text" [(ngModel)]="item.title!.es" placeholder="Certificado" /></td>
+              <td><input cFormControl sizing="sm" type="text" [(ngModel)]="item.label!.es" placeholder="Plataforma / emisor" /></td>
+              <td><input cFormControl sizing="sm" type="date" [(ngModel)]="item.metadata!['issuedAt']" placeholder="Fecha" /></td>
+              <td><input cFormControl sizing="sm" type="text" [(ngModel)]="item.metadata!['credentialId']" placeholder="ID" /></td>
+              <td><input cFormControl sizing="sm" type="text" [(ngModel)]="item.href" placeholder="Link" /></td>
+              <td class="text-end"><input cFormCheckInput type="checkbox" [(ngModel)]="item.active" /></td>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'testimonials'">
+              <td>{{ getContentItemName(item) }}</td>
+              <td>{{ getLocalizedText(item.description) }}</td>
+              <td class="text-end"><input cFormCheckInput type="checkbox" [(ngModel)]="item.active" /></td>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'socialLinks'">
+              <td class="social-links-icon-cell">
+                <span class="social-links-icon-preview">
+                  <i [class]="getIconClass(item)"></i>
+                </span>
+              </td>
+              <td>
+                <div class="social-links-name">{{ getContentItemName(item) }}</div>
+              </td>
+              <td class="social-links-link-cell">
+                <input cFormControl sizing="sm" type="text" [(ngModel)]="item.href" placeholder="Link" />
+              </td>
+            </ng-container>
+
+            <td class="text-end dashboard-actions-cell">
+              <button cButton color="primary" size="sm" type="button" (click)="saveItem.emit(item)" [disabled]="isActionLoading(resourceKey + '-save-' + item._id)">
+                Guardar
+              </button>
+              <button *ngIf="shouldShowDeleteAction" cButton color="danger" variant="outline" size="sm" type="button" (click)="deleteItem.emit(item)" [disabled]="isActionLoading(resourceKey + '-delete-' + item._id)">
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <ng-template #emptyItems>
+        <p class="text-muted mb-0">{{ emptyMessage }}</p>
+      </ng-template>
+    </div>
+  </c-card-body>
+</c-card>

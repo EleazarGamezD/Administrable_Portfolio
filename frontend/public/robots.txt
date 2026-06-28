@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Disallow admin area from indexing
+Disallow: /admin/
+Disallow: /admin
+
+Sitemap: https://example.com/sitemap.xml

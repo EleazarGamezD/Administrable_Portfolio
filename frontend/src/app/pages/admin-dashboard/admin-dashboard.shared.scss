@@ -1,0 +1,111 @@
+.translate-error {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--cui-danger);
+}
+
+.dashboard-detail-card {
+  height: 100%;
+  border: 1px solid var(--cui-border-color);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  background: var(--cui-card-bg);
+}
+
+.dashboard-detail-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--cui-secondary-color);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.dashboard-create-box {
+  border: 1px solid var(--cui-border-color);
+  border-radius: 12px;
+  padding: 1rem;
+  background: var(--cui-card-bg);
+}
+
+.dashboard-actions-cell {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 180px;
+}
+
+.dashboard-number-input {
+  min-width: 86px;
+}
+
+.card {
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  .card-body {
+    padding: 1.5rem;
+
+    .card-title {
+      color: var(--cui-emphasis-color);
+      font-weight: 600;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-text {
+      color: var(--base-color, #c84b31);
+      font-weight: 700;
+      margin: 0;
+    }
+  }
+}
+
+.table-responsive {
+  border-radius: 8px;
+  overflow: hidden;
+
+  .table {
+    margin-bottom: 0;
+
+    thead {
+      background-color: var(--cui-secondary-bg);
+
+      th {
+        border: none;
+        color: var(--cui-secondary-color);
+        font-weight: 600;
+        padding: 1rem;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+    }
+
+    tbody {
+      tr {
+        &:hover {
+          background-color: var(--cui-secondary-bg);
+        }
+
+        td {
+          border: none;
+          padding: 1rem;
+          color: var(--cui-body-color);
+          vertical-align: middle;
+        }
+      }
+    }
+  }
+}

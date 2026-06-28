@@ -1,0 +1,62 @@
+<article
+  class="project-card-shell cursor-pointer"
+  [class.project-card-shell-featured]="isFeatured"
+  (click)="navigateToProject()"
+>
+  <div class="project-card-media">
+    <img
+      [src]="previewImage"
+      [alt]="title"
+      class="project-card-image"
+      loading="lazy"
+      decoding="async"
+    />
+    <span class="project-card-index">{{ projectIndex + 1 }}</span>
+    @if (isFeatured) {
+      <span class="project-card-featured-badge">{{
+        t("project.card.featured")
+      }}</span>
+    }
+  </div>
+
+  <div class="project-card-body">
+    <div class="project-card-head">
+      <span class="project-card-kicker">{{ t("project.card.category") }}</span>
+      <h4 class="project-card-title">{{ title }}</h4>
+    </div>
+
+    @if (summary) {
+      <p class="project-card-summary">{{ summary }}</p>
+    }
+
+    @if (hasGitHubStats) {
+      <div class="project-card-github" aria-label="GitHub repository stats">
+        <span class="project-card-github-pill">
+          <span class="project-card-github-icon">Star</span>
+          {{
+            formatCount($safeNavigationMigration(project.githubStats?.stars))
+          }}
+        </span>
+        <span class="project-card-github-pill">
+          <span class="project-card-github-icon">Fork</span>
+          {{
+            formatCount($safeNavigationMigration(project.githubStats?.forks))
+          }}
+        </span>
+      </div>
+    }
+
+    @if (stackPreview.length > 0) {
+      <div class="project-card-stack">
+        @for (technology of stackPreview; track technology) {
+          <span class="project-card-chip">{{ technology }}</span>
+        }
+        @if (stackCountRemainder > 0) {
+          <span class="project-card-chip project-card-chip-muted"
+            >+{{ stackCountRemainder }}</span
+          >
+        }
+      </div>
+    }
+  </div>
+</article>

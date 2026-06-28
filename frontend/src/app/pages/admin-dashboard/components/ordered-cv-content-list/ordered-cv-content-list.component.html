@@ -1,0 +1,84 @@
+<div>
+  <div class="data-table-header">
+    <div class="header-top">
+      <div>
+        <p class="admin-page-kicker mb-1">{{ kicker }}</p>
+        <h2 class="admin-page-title mb-0">{{ title }}</h2>
+      </div>
+      <a class="btn-create" [routerLink]="createLink">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        {{ createLabel }}
+      </a>
+    </div>
+    <p class="admin-page-copy mb-0">{{ copy }}</p>
+  </div>
+
+  @if (loading) {
+    <div class="d-flex align-items-center gap-2 text-body-secondary">
+      <c-spinner color="primary" size="sm"></c-spinner>
+      <span>{{ loadingLabel }}</span>
+    </div>
+  }
+
+  @if (!loading && items.length === 0) {
+    <div class="empty-state">
+      <p>{{ emptyLabel }}</p>
+    </div>
+  }
+
+  @if (!loading && items.length > 0) {
+    <div class="ordered-content-surface">
+      @if (isReordering()) {
+        <div class="reorder-banner">
+          Guardando nuevo orden...
+        </div>
+      }
+      <div class="table-responsive">
+        <table [striped]="true" [hover]="true" cTable>
+          <thead>
+            <tr>
+              <th class="handle-column">Mover</th>
+              <th>#</th>
+              <th>{{ firstColumnLabel }}</th>
+              <th>{{ secondColumnLabel }}</th>
+              <th>{{ dateColumnLabel }}</th>
+              <th>{{ getDetailColumnLabel() }}</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody cdkDropList [cdkDropListData]="items" (cdkDropListDropped)="onDrop($event)">
+            @for (item of items; track item; let index = $index) {
+              <tr cdkDrag>
+                <td class="handle-column">
+                  <button type="button" class="drag-handle" cdkDragHandle [attr.aria-label]="'Mover ' + title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01"></path>
+                    </svg>
+                  </button>
+                </td>
+                <td>
+                  <span class="ordered-content-index">{{ index + 1 }}</span>
+                </td>
+                <td>
+                  <div class="ordered-content-title">{{ getItemName(item) }}</div>
+                </td>
+                <td class="ordered-content-secondary">{{ getSecondaryText(item) }}</td>
+                <td class="ordered-content-date">{{ getDateText(item) }}</td>
+                <td class="ordered-content-detail">{{ getDetailText(item) }}</td>
+                <td class="text-center">
+                  <div class="d-flex justify-content-center align-items-center">
+                    <app-admin-action-menu [canEdit]="true" [editLink]="getEditLink(item)" [canDelete]="true" [canDeactivate]="false" (actionSelected)="handleAction(item, $event)">
+                    </app-admin-action-menu>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

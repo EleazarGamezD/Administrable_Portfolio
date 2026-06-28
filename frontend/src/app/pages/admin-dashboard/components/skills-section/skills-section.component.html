@@ -1,0 +1,149 @@
+<c-card class="admin-section-card">
+  <c-card-body>
+    <div class="skills-header">
+      <div>
+        <h5 class="card-title mb-0">{{ sectionTitle }}</h5>
+        <p class="skills-copy mb-0">Nombre unico, slug automatico e icono persistido.</p>
+      </div>
+      <c-badge color="light" shape="rounded-pill">{{ totalItems }}</c-badge>
+    </div>
+
+    <!-- ── Top form: create OR edit ─────────────────────────────────── -->
+    <div #topFormRef class="dashboard-create-box skills-create-box" [class.skills-create-box--edit]="topFormMode === 'edit'">
+      <div class="skills-create-box__header">
+        <div>
+          <h6 class="mb-1">{{ topFormTitle }}</h6>
+          <p class="mb-0">{{ topFormCopy }}</p>
+        </div>
+      </div>
+
+      <!-- Unified create/edit form — same layout for both modes -->
+      <div class="skill-form-body">
+        <!-- Left: fields + actions -->
+        <div class="skill-form-fields">
+          <div class="mb-3">
+            <label class="form-label">Nombre de la skill</label>
+            <input cFormControl sizing="sm" type="text" [ngModel]="draftLabel" (ngModelChange)="onDraftLabelChange($event)" [placeholder]="topFormMode === 'edit' ? '' : 'Angular'" />
+          </div>
+
+          @if (topFormMode === 'edit' && topFormEditSkill) {
+            <div class="mb-3">
+              <label class="form-label">Estado</label>
+              <label class="skill-card__toggle">
+                <input cFormCheckInput type="checkbox" [(ngModel)]="topFormEditSkill.active" />
+                Activa
+              </label>
+            </div>
+          }
+
+          <!-- Action buttons — always horizontal, never squashed -->
+          <div class="skill-form-actions">
+            @if (topFormMode === 'create') {
+              <button cButton color="primary" size="sm" type="button" (click)="createSkill.emit()" [disabled]="isActionLoading('techSkills-create')">
+                Crear skill
+              </button>
+            }
+            @if (topFormMode === 'edit') {
+              <button cButton color="secondary" variant="outline" size="sm" type="button" (click)="cancelTopFormEdit()">Cancelar</button>
+              <button cButton color="primary" size="sm" type="button" (click)="commitTopFormEdit()" [disabled]="topFormEditSkill ? isActionLoading('techSkills-save-' + topFormEditSkill._id) : false">
+                Guardar cambios
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Right: compact icon uploader -->
+        <div class="skill-form-icon">
+          <label class="form-label mb-2">Icono</label>
+          <div class="skill-icon-upload-box">
+            @if (topFormMode === 'edit' && topFormEditSkill) {
+              <app-photo-editor [assets]="getSkillIconAssets(topFormEditSkill)" [maxPhotos]="1" [variant]="'single'" [title]="''" [subTitle]="''" [emptyLabel]="'+ Icono'" [addButtonLabel]="'Agregar'" [changeButtonLabel]="'Cambiar'" [removeButtonLabel]="'Quitar'" (assetsChange)="onTopFormIconChange($event)" (uploadError)="imageUploadError.emit($event)">
+              </app-photo-editor>
+            } @else {
+              <app-add-photo [storageKey]="draftStorageKey" [maxPhotos]="1" [maxMb]="3" [title]="''" [subTitle]="''" [label]="'Seleccionar'" [hint]="''" [urlsPreviews]="draftIconPreviewUrls" (assetsChange)="onTopFormIconChange($event)" (uploadError)="imageUploadError.emit($event)">
+              </app-add-photo>
+            }
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /skills-create-box -->
+
+    <!-- ── Skills list as card grid ───────────────────────────────────── -->
+    @if (!hideList) {
+      @if (contentLoading) {
+        <div class="d-flex align-items-center gap-2 text-body-secondary">
+          <c-spinner size="sm" color="primary"></c-spinner>
+          <span>Cargando skills...</span>
+        </div>
+      }
+      @if (!contentLoading && skills.length > 0) {
+        <div class="sl-grid">
+          @for (skill of skills; track skill) {
+            <div class="sl-card" [class.sl-card--editing]="isEditing(skill) && !useTopFormForEdit">
+              <!-- Single gear dropdown: Editar / Eliminar -->
+              <div class="sl-card__toolbar">
+                <app-admin-action-menu [canDeactivate]="false" [canEdit]="true" [canDelete]="true" [editLink]="null" (actionSelected)="onSkillAction(skill, $event)">
+                </app-admin-action-menu>
+              </div>
+              <!-- Icon -->
+              <div class="sl-card__icon">
+                @if (getSkillIconUrl(skill); as iconUrl) {
+                  <img [src]="iconUrl" [alt]="getSkillLabel(skill)" />
+                } @else {
+                  <span>{{ getSkillLabel(skill).charAt(0) || '?' }}</span>
+                }
+              </div>
+              <!-- Name -->
+              <strong class="sl-card__name">{{ getSkillLabel(skill) || 'Sin nombre' }}</strong>
+              <!-- Inline editor (only when !useTopFormForEdit) -->
+              @if (!useTopFormForEdit && isEditing(skill)) {
+                <div class="sl-card__editor">
+                  <div class="row g-3">
+                    <div class="col-12">
+                      <label class="form-label form-label--sm">Nombre</label>
+                      <input cFormControl sizing="sm" type="text" [ngModel]="getSkillLabel(skill)" (ngModelChange)="onSkillLabelChange(skill, $event)" />
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label form-label--sm">Icono</label>
+                      <app-photo-editor [assets]="getSkillIconAssets(skill)" [maxPhotos]="1" [variant]="'single'" [title]="'Icono'" [subTitle]="'Agrega, cambia o elimina el icono.'" [emptyLabel]="'Agregar'" [addButtonLabel]="'Agregar'" [changeButtonLabel]="'Cambiar'" [removeButtonLabel]="'Eliminar'" (assetsChange)="skillIconAssetsChange.emit({ skill, assets: $event })" (uploadError)="imageUploadError.emit($event)"></app-photo-editor>
+                    </div>
+                    <div class="col-12">
+                      <label class="skill-card__toggle">
+                        <input cFormCheckInput type="checkbox" [(ngModel)]="skill.active" />
+                        Activa
+                      </label>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-end gap-2 mt-2">
+                    <button cButton color="secondary" variant="outline" size="sm" type="button" (click)="cancelEdit(skill)">Cancelar</button>
+                    <button cButton color="primary" size="sm" type="button" (click)="commitEdit(skill)" [disabled]="isActionLoading('techSkills-save-' + skill._id)">Guardar</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        @if (!contentLoading) {
+          <p class="text-muted mb-0">{{ emptyMessage }}</p>
+        }
+      }
+      @if (hasPagination) {
+        <div class="skills-pagination">
+          <p class="skills-pagination__summary mb-0">
+            Pagina {{ currentPage }} de {{ totalPages }}
+          </p>
+          <div class="skills-pagination__actions">
+            <button cButton color="secondary" variant="outline" type="button" (click)="changePage(currentPage - 1)">
+              Anterior
+            </button>
+            <button cButton color="secondary" variant="outline" type="button" (click)="changePage(currentPage + 1)">
+              Siguiente
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </c-card-body>
+</c-card>

@@ -1,0 +1,144 @@
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  src: url("../fonts/fa-solid-900.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Font Awesome 6 Brands";
+  src: url("../fonts/fa-brands-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  src: url("../fonts/fa-regular-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "feather";
+  src: url("../fonts/feather.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.fa,
+.fa-solid,
+.fa-regular,
+.fa-brands,
+.feather {
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  display: inline-block;
+  font-style: normal;
+  font-variant: normal;
+  line-height: 1;
+  text-rendering: auto;
+}
+
+.fa,
+.fa-solid {
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+}
+
+.fa-regular {
+  font-family: "Font Awesome 6 Free";
+  font-weight: 400;
+}
+
+.fa-brands {
+  font-family: "Font Awesome 6 Brands";
+  font-weight: 400;
+}
+
+.feather {
+  font-family: "feather";
+}
+
+.fa-chevron-left::before {
+  content: "\f053";
+}
+
+.fa-chevron-right::before {
+  content: "\f054";
+}
+
+.fa-github::before {
+  content: "\f09b";
+}
+
+.fa-linkedin::before {
+  content: "\f08c";
+}
+
+.fa-x-twitter::before {
+  background-color: currentColor;
+  content: "";
+  height: 1em;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 1200 1227' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M714.2 519.3 1160.9 0h-105.8L667.2 450.9 357.3 0H0l468.5 681.8L0 1226.4h105.8l409.7-476.2 327.2 476.2H1200L714.2 519.3Zm-145 168.5-47.5-67.9L144 79.7h162.6l304.9 436.2 47.5 67.9 396.2 566.9H892.6L569.2 687.8Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 1200 1227' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M714.2 519.3 1160.9 0h-105.8L667.2 450.9 357.3 0H0l468.5 681.8L0 1226.4h105.8l409.7-476.2 327.2 476.2H1200L714.2 519.3Zm-145 168.5-47.5-67.9L144 79.7h162.6l304.9 436.2 47.5 67.9 396.2 566.9H892.6L569.2 687.8Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  width: 1em;
+}
+
+.fa-download::before {
+  content: "\f019";
+}
+
+.fa-gear::before {
+  content: "\f013";
+}
+
+.fa-paper-plane::before {
+  content: "\f1d8";
+}
+
+.fa-link::before {
+  content: "\f0c1";
+}
+
+.icon-feather-file-minus::before {
+  content: "\e86d";
+}
+
+.icon-feather-globe::before {
+  content: "\e877";
+}
+
+.portfolio-social-icon {
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  display: inline-block;
+  font-family: bootstrap-icons;
+  font-style: normal;
+  font-variant: normal;
+  font-weight: normal;
+  line-height: 1;
+  text-rendering: auto;
+}
+
+.portfolio-social-icon[data-social-icon="github"]::before {
+  content: "\f3ed";
+}
+
+.portfolio-social-icon[data-social-icon="linkedin"]::before {
+  content: "\f472";
+}
+
+.portfolio-social-icon[data-social-icon="twitter-x"]::before {
+  content: "\f8db";
+}
+
+.portfolio-social-icon[data-social-icon="link"]::before {
+  content: "\f470";
+}

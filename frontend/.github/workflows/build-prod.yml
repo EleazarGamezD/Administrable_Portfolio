@@ -1,0 +1,70 @@
+name: Angular CI/CD
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+on:
+  # Trigger the workflow on push or pull request, but only for the main production branch
+  push:
+    branches: ["master", "main"]
+  pull_request:
+    branches: ["master", "main"]
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: Production
+    env:
+      APP_NAME: ${{ secrets.APP_NAME }}
+      BACKEND_API_URL: ${{ secrets.BACKEND_API_URL }}
+      BACKEND_API_KEY: ${{ secrets.BACKEND_API_KEY }}
+      RECAPTCHA_SITE_KEY: ${{ secrets.RECAPTCHA_SITE_KEY }}
+
+    strategy:
+      matrix:
+        node-version: [22.x]
+
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm"
+
+      - name: Clear npm cache
+        run: npm cache clean --force
+
+      - name: Install Dependencies
+        run: npm install --legacy-peer-deps --force
+
+      - name: Verify Dependencies
+        run: npm ls
+
+      - name: Install Angular CLI
+        run: npm install -g @angular/cli --force
+
+      - name: Generate Angular environment files
+        run: npm run config
+
+      # Uncomment the following lines to run tests
+      # - name: Run Tests
+      #   run: npm test
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest --force
+
+      - name: Pull Vercel Environment Information
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build Project Artifacts
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy Project Artifacts to Vercel
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}

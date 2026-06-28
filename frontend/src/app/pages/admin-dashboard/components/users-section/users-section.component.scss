@@ -1,0 +1,92 @@
+@use '../../admin-dashboard.shared' as *;
+
+.users-section-card {
+  overflow: hidden;
+}
+
+.users-section__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.users-table {
+  min-width: 920px;
+
+  th {
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  td {
+    vertical-align: middle;
+  }
+}
+
+.users-table__identity,
+.users-table__role-stack,
+.users-table__last-access {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.users-table__identity strong,
+.users-table__last-access strong {
+  color: var(--cui-emphasis-color);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.users-table__identity span,
+.users-table__last-access span {
+  color: var(--cui-secondary-color);
+  font-size: 0.92rem;
+}
+
+.users-table__display-name-cell {
+  min-width: 220px;
+}
+
+.users-table__identity {
+  min-width: 26rem;
+}
+
+.users-table__role-stack {
+  min-width: 17rem;
+
+  select {
+    min-width: 100%;
+  }
+}
+
+.users-table__last-access {
+  min-width: 9.5rem;
+}
+
+.users-table__status-header,
+.users-table__status-cell {
+  min-width: 5.5rem;
+}
+
+.users-table__actions-header,
+.users-table__actions-cell {
+  min-width: 8.5rem;
+  white-space: nowrap;
+}
+
+.users-table__actions-cell {
+  justify-content: flex-end;
+
+  .btn {
+    min-width: 6.75rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .users-section__header {
+    flex-direction: column;
+  }
+}
