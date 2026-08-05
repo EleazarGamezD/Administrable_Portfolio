@@ -17,8 +17,10 @@ export const projectsRouter = Router();
 
 projectsRouter.get(
   '/',
-  asyncHandler(async (_req, res) => {
-    const query = _req.query as ProjectListQuery;
+  asyncHandler(async (req, res) => {
+    res.vary('Authorization');
+    res.set('Cache-Control', req.header('authorization') ? 'private, no-store' : 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400');
+    const query = req.query as ProjectListQuery;
     const hasPaginationQuery =
       typeof query.page === 'string' ||
       typeof query.limit === 'string' ||
@@ -47,6 +49,8 @@ projectsRouter.get(
 projectsRouter.get(
   '/:idOrSlug',
   asyncHandler(async (req, res) => {
+    res.vary('Authorization');
+    res.set('Cache-Control', req.header('authorization') ? 'private, no-store' : 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400');
     res.json(await getProjectByIdOrSlug(getSingleParam(req.params.idOrSlug, 'idOrSlug')));
   }),
 );

@@ -48,10 +48,23 @@ Si este proyecto te sirve, deja una estrella. Las mejoras, issues y PRs son bien
 
 ```text
 Administrable_Portfolio/
-  back/                 # API Express + MongoDB
-  frontend/             # Aplicacion Angular + CMS
-  docs/screenshots/     # Capturas usadas en este README
+├── back/                         # API Express + MongoDB
+│   └── src/
+│       ├── modules/              # Casos de uso por dominio
+│       ├── repositories/         # Persistencia
+│       ├── routes/               # Endpoints públicos y administrativos
+│       └── middlewares/          # Seguridad y ciclo HTTP
+├── frontend/                     # Angular SSR + CMS
+│   └── src/app/
+│       ├── core/                 # Servicios y contratos compartidos
+│       └── layouts/
+│           ├── main-layout/      # Shell general de la aplicación
+│           ├── admin/            # Layout, componentes y vistas del CMS
+│           └── portfolio/        # Componentes y páginas del sitio público
+└── docs/screenshots/             # Capturas usadas en este README
 ```
+
+El frontend separa explícitamente las dos interfaces mediante los aliases `@admin/*` y `@portfolio/*`. El backend mantiene HTTP, dominio, persistencia y proveedores de archivos en carpetas independientes.
 
 ## Guia rapida
 

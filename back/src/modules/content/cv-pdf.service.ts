@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
 import puppeteer from 'puppeteer';
 
 import { getDatabase } from '../../config/db.js';
@@ -14,6 +15,7 @@ type Lang = 'es' | 'en';
 interface CvPdfResult {
   buffer: Buffer;
   fileName: string;
+  html: string;
 }
 
 interface CvExperienceEntry {
@@ -117,6 +119,27 @@ function renderContactItem(value: string, href?: string): string {
 
 function replaceTemplateTokens(template: string, tokens: Record<string, string>): string {
   return template.replace(/\{\{(\w+)\}\}/gu, (_match, key: string) => tokens[key] ?? '');
+}
+
+async function renderHtmlToPdf(html: string): Promise<Buffer> {
+  const browser = await puppeteer.launch({
+    args: ['--no-sandbox', '--disable-setuid-sandbox'],
+    headless: true,
+  });
+
+  try {
+    const page = await browser.newPage();
+    await page.setContent(html, { waitUntil: 'load' });
+    const pdf = await page.pdf({
+      format: 'A4',
+      printBackground: true,
+      preferCSSPageSize: true,
+    });
+
+    return Buffer.from(pdf);
+  } finally {
+    await browser.close();
+  }
 }
 
 function renderSection(title: string, body: string): string {
@@ -368,27 +391,9 @@ export async function generateCvPdf(lang: Lang): Promise<CvPdfResult> {
     certificationsSection: renderSection(lang === 'es' ? 'Certificaciones' : 'Certifications', renderCertifications(certificationEntries, lang)),
   });
 
-  const browser = await puppeteer.launch({
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox'],
-  });
-
-  try {
-    const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: 'domcontentloaded' });
-    const pdf = await page.pdf({
-      format: 'A4',
-      printBackground: true,
-      preferCSSPageSize: true,
-      tagged: true,
-      displayHeaderFooter: false,
-    });
-
-    return {
-      buffer: Buffer.from(pdf),
-      fileName: makeDownloadFileName(fullName, lang),
-    };
-  } finally {
-    await browser.close();
-  }
+  return {
+    buffer: await renderHtmlToPdf(html),
+    fileName: makeDownloadFileName(fullName, lang),
+    html,
+  };
 }

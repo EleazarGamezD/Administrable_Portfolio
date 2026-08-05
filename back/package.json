@@ -27,7 +27,7 @@
     "morgan": "^1.10.1",
     "nodemailer": "^8.0.7",
     "nodemailer-express-handlebars": "^7.0.0",
-    "puppeteer": "^24.15.0",
+    "puppeteer": "^25.5.0",
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {

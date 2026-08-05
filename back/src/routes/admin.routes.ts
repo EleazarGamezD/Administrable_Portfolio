@@ -22,6 +22,7 @@ import {
 import {
   getInitialSeedStatus,
   seedDefaultThemes,
+  seedDemoPersonalContent,
   seedInitialContent,
 } from '../modules/admin/seed.service.js';
 import { getDashboardMetrics } from '../modules/analytics/analytics.service.js';
@@ -156,3 +157,15 @@ adminRouter.post(
   }),
 );
 
+adminRouter.post(
+  '/seed-demo-personal',
+  requireApiKey,
+  asyncHandler(async (_req, res) => {
+    const result = await seedDemoPersonalContent();
+
+    res.status(200).json({
+      message: 'Personal demo seed executed successfully.',
+      ...result,
+    });
+  }),
+);
