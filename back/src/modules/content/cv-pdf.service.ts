@@ -1,3 +1,9 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import puppeteer from 'puppeteer';
+
 import { getDatabase } from '../../config/db.js';
 import { ContentCollectionEnum } from '../../core/enums/content-collection.enum.js';
 import { DatabaseCollectionEnum } from '../../core/enums/database-collection.enum.js';
@@ -9,6 +15,7 @@ type Lang = 'es' | 'en';
 interface CvPdfResult {
   buffer: Buffer;
   fileName: string;
+  html: string;
 }
 
 interface CvExperienceEntry {
@@ -35,12 +42,9 @@ interface CvCertificationEntry {
   href: string;
 }
 
-interface PdfLine {
-  text: string;
-  size: number;
-  font: 'regular' | 'bold';
-  gapAfter?: number;
-}
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const TEMPLATE_PATH = path.resolve(__dirname, '../../assets/templates/cv-ats.html');
 
 function getText(obj: { es?: string; en?: string } | undefined, lang: Lang): string {
   if (!obj) return '';
@@ -115,6 +119,27 @@ function renderContactItem(value: string, href?: string): string {
 
 function replaceTemplateTokens(template: string, tokens: Record<string, string>): string {
   return template.replace(/\{\{(\w+)\}\}/gu, (_match, key: string) => tokens[key] ?? '');
+}
+
+async function renderHtmlToPdf(html: string): Promise<Buffer> {
+  const browser = await puppeteer.launch({
+    args: ['--no-sandbox', '--disable-setuid-sandbox'],
+    headless: true,
+  });
+
+  try {
+    const page = await browser.newPage();
+    await page.setContent(html, { waitUntil: 'load' });
+    const pdf = await page.pdf({
+      format: 'A4',
+      printBackground: true,
+      preferCSSPageSize: true,
+    });
+
+    return Buffer.from(pdf);
+  } finally {
+    await browser.close();
+  }
 }
 
 function renderSection(title: string, body: string): string {
@@ -223,150 +248,6 @@ function renderCertifications(entries: CvCertificationEntry[], lang: Lang): stri
       ].join('');
     })
     .join('');
-}
-
-function normalizePdfText(value: string): string {
-  return normalizeText(value)
-    .replace(/[“”]/gu, '"')
-    .replace(/[‘’]/gu, "'")
-    .replace(/[–—]/gu, '-')
-    .replace(/•/gu, '-')
-    .replace(/[^\u0009\u000a\u000d\u0020-\u00ff]/gu, '');
-}
-
-function escapePdfLiteral(value: string): string {
-  const bytes = Buffer.from(normalizePdfText(value), 'latin1');
-  let output = '';
-
-  for (const byte of bytes) {
-    if (byte === 0x28 || byte === 0x29 || byte === 0x5c) {
-      output += `\\${String.fromCharCode(byte)}`;
-      continue;
-    }
-
-    if (byte < 0x20 || byte > 0x7e) {
-      output += `\\${byte.toString(8).padStart(3, '0')}`;
-      continue;
-    }
-
-    output += String.fromCharCode(byte);
-  }
-
-  return output;
-}
-
-function wrapText(value: string, maxChars: number): string[] {
-  const words = normalizePdfText(value).split(' ').filter(Boolean);
-  const lines: string[] = [];
-  let currentLine = '';
-
-  for (const word of words) {
-    const nextLine = currentLine ? `${currentLine} ${word}` : word;
-    if (nextLine.length <= maxChars) {
-      currentLine = nextLine;
-      continue;
-    }
-
-    if (currentLine) {
-      lines.push(currentLine);
-    }
-    currentLine = word;
-  }
-
-  if (currentLine) {
-    lines.push(currentLine);
-  }
-
-  return lines.length > 0 ? lines : [''];
-}
-
-function addWrappedPdfText(
-  lines: PdfLine[],
-  text: string,
-  options: { size?: number; font?: PdfLine['font']; maxChars?: number; gapAfter?: number } = {},
-): void {
-  const size = options.size ?? 10;
-  const font = options.font ?? 'regular';
-  const maxChars = options.maxChars ?? 92;
-  const wrappedLines = wrapText(text, maxChars);
-
-  wrappedLines.forEach((line, index) => {
-    lines.push({
-      text: line,
-      size,
-      font,
-      gapAfter: index === wrappedLines.length - 1 ? options.gapAfter : 0,
-    });
-  });
-}
-
-function addPdfSection(lines: PdfLine[], title: string): void {
-  lines.push({ text: title.toUpperCase(), size: 12, font: 'bold', gapAfter: 5 });
-}
-
-function buildTextPdf(lines: PdfLine[]): Buffer {
-  const pageWidth = 595;
-  const pageHeight = 842;
-  const marginX = 54;
-  const marginBottom = 54;
-  const startY = 790;
-  const pages: string[][] = [[]];
-  let currentY = startY;
-
-  const currentPage = () => pages[pages.length - 1];
-  const newPage = () => {
-    pages.push([]);
-    currentY = startY;
-  };
-
-  for (const line of lines) {
-    const lineHeight = Math.max(12, line.size * 1.35);
-    if (currentY - lineHeight < marginBottom) {
-      newPage();
-    }
-
-    const fontName = line.font === 'bold' ? 'F2' : 'F1';
-    currentPage().push(`BT /${fontName} ${line.size} Tf ${marginX} ${currentY.toFixed(2)} Td (${escapePdfLiteral(line.text)}) Tj ET`);
-    currentY -= lineHeight + (line.gapAfter ?? 0);
-  }
-
-  const objects: string[] = [
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '',
-  ];
-  const pageObjectNumbers: number[] = [];
-  const contentObjectNumbers: number[] = [];
-
-  for (const page of pages) {
-    const pageObjectNumber = objects.length + 1;
-    const contentObjectNumber = pageObjectNumber + 1;
-    pageObjectNumbers.push(pageObjectNumber);
-    contentObjectNumbers.push(contentObjectNumber);
-    objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 ${pages.length * 2 + 3} 0 R /F2 ${pages.length * 2 + 4} 0 R >> >> /Contents ${contentObjectNumber} 0 R >>`);
-    const content = page.join('\n');
-    objects.push(`<< /Length ${Buffer.byteLength(content, 'latin1')} >>\nstream\n${content}\nendstream`);
-  }
-
-  objects[1] = `<< /Type /Pages /Kids [${pageObjectNumbers.map((objectNumber) => `${objectNumber} 0 R`).join(' ')}] /Count ${pageObjectNumbers.length} >>`;
-  objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
-  objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-
-  let pdf = '%PDF-1.4\n';
-  const offsets = [0];
-
-  objects.forEach((object, index) => {
-    offsets.push(Buffer.byteLength(pdf, 'latin1'));
-    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
-  });
-
-  const xrefOffset = Buffer.byteLength(pdf, 'latin1');
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (let index = 1; index < offsets.length; index += 1) {
-    pdf += `${offsets[index].toString().padStart(10, '0')} 00000 n \n`;
-  }
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
-
-  return Buffer.from(pdf, 'latin1');
 }
 
 export async function generateCvPdf(lang: Lang): Promise<CvPdfResult> {
@@ -486,87 +367,33 @@ export async function generateCvPdf(lang: Lang): Promise<CvPdfResult> {
     };
   });
 
-  const lines: PdfLine[] = [];
-  const contactLine = [
-    location,
-    phone,
-    email,
-    ...socialEntries.map((entry) => entry.href || entry.label),
-  ].filter(Boolean).join(' | ');
-
-  lines.push({ text: fullName, size: 22, font: 'bold', gapAfter: 4 });
-  if (headline) {
-    addWrappedPdfText(lines, headline, { size: 11, font: 'bold', maxChars: 88, gapAfter: 4 });
-  }
-  if (contactLine) {
-    addWrappedPdfText(lines, contactLine, { size: 9, maxChars: 108, gapAfter: 12 });
-  }
-
-  if (about) {
-    addPdfSection(lines, lang === 'es' ? 'Perfil profesional' : 'Professional Summary');
-    addWrappedPdfText(lines, about, { size: 10, maxChars: 94, gapAfter: 12 });
-  }
-
-  if (allSkillNames.length > 0) {
-    addPdfSection(lines, lang === 'es' ? 'Habilidades técnicas' : 'Technical Skills');
-    const categorizedEntries = [...groupedSkills.entries()].filter(([, skills]) => skills.length > 0);
-    if (categorizedEntries.length > 0) {
-      for (const [groupName, skills] of categorizedEntries) {
-        const label = groupName || (lang === 'es' ? 'Otros' : 'Other');
-        addWrappedPdfText(lines, `${label}: ${skills.join(', ')}`, { size: 9.5, maxChars: 98, gapAfter: 2 });
-      }
-      lines.at(-1)!.gapAfter = 12;
-    } else {
-      addWrappedPdfText(lines, allSkillNames.join(', '), { size: 9.5, maxChars: 98, gapAfter: 12 });
-    }
-  }
-
-  if (experienceEntries.length > 0) {
-    addPdfSection(lines, lang === 'es' ? 'Experiencia profesional' : 'Professional Experience');
-    for (const entry of experienceEntries) {
-      addWrappedPdfText(lines, entry.company, { size: 11, font: 'bold', maxChars: 90 });
-      addWrappedPdfText(lines, [entry.title, entry.period].filter(Boolean).join(' | '), { size: 9.5, maxChars: 100, gapAfter: 3 });
-      entry.descriptionLines.forEach((description) => {
-        addWrappedPdfText(lines, `- ${description}`, { size: 9.5, maxChars: 98, gapAfter: 1 });
-      });
-      if (entry.skills.length > 0) {
-        addWrappedPdfText(lines, `${lang === 'es' ? 'Stack usado' : 'Tech stack'}: ${entry.skills.join(', ')}`, { size: 9, maxChars: 100, gapAfter: 8 });
-      } else {
-        lines.at(-1)!.gapAfter = 8;
-      }
-    }
-  }
-
-  if (educationEntries.length > 0) {
-    addPdfSection(lines, lang === 'es' ? 'Educación' : 'Education');
-    for (const entry of educationEntries) {
-      addWrappedPdfText(lines, entry.institution, { size: 11, font: 'bold', maxChars: 90 });
-      addWrappedPdfText(lines, [entry.degree, entry.period].filter(Boolean).join(' | '), { size: 9.5, maxChars: 100, gapAfter: 3 });
-      entry.descriptionLines.forEach((description) => {
-        addWrappedPdfText(lines, `- ${description}`, { size: 9.5, maxChars: 98, gapAfter: 1 });
-      });
-      if (entry.href) {
-        addWrappedPdfText(lines, entry.href, { size: 9, maxChars: 100, gapAfter: 8 });
-      } else {
-        lines.at(-1)!.gapAfter = 8;
-      }
-    }
-  }
-
-  if (certificationEntries.length > 0) {
-    addPdfSection(lines, lang === 'es' ? 'Certificaciones' : 'Certifications');
-    for (const entry of certificationEntries) {
-      addWrappedPdfText(lines, entry.name, { size: 10.5, font: 'bold', maxChars: 92 });
-      addWrappedPdfText(
-        lines,
-        [entry.issuer, entry.issuedAt, entry.credentialId, entry.href].filter(Boolean).join(' | '),
-        { size: 9, maxChars: 102, gapAfter: 7 },
-      );
-    }
-  }
+  const template = await readFile(TEMPLATE_PATH, 'utf-8');
+  const contactItems = [
+    renderContactItem(location),
+    renderContactItem(phone),
+    renderContactItem(email, email ? `mailto:${email}` : undefined),
+    ...socialEntries.map((entry) => renderContactItem(entry.href || entry.label, entry.href || undefined)),
+  ].join('');
+  const html = replaceTemplateTokens(template, {
+    lang,
+    documentTitle: escapeHtml(lang === 'es' ? `CV - ${fullName}` : `Resume - ${fullName}`),
+    fullName: escapeHtml(fullName),
+    headline: escapeHtml(headline),
+    contactItems,
+    summarySection: about
+      ? renderSection(lang === 'es' ? 'Perfil profesional' : 'Professional Summary', `<p class="summary">${escapeHtml(about)}</p>`)
+      : '',
+    skillsSection: allSkillNames.length > 0
+      ? renderSection(lang === 'es' ? 'Habilidades técnicas' : 'Technical Skills', renderSkillGroups(groupedSkills, allSkillNames, lang))
+      : '',
+    experienceSection: renderSection(lang === 'es' ? 'Experiencia profesional' : 'Professional Experience', renderExperience(experienceEntries, lang)),
+    educationSection: renderSection(lang === 'es' ? 'Educación' : 'Education', renderEducation(educationEntries, lang)),
+    certificationsSection: renderSection(lang === 'es' ? 'Certificaciones' : 'Certifications', renderCertifications(certificationEntries, lang)),
+  });
 
   return {
-    buffer: buildTextPdf(lines),
+    buffer: await renderHtmlToPdf(html),
     fileName: makeDownloadFileName(fullName, lang),
+    html,
   };
 }

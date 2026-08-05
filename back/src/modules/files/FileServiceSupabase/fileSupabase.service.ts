@@ -3,7 +3,6 @@ import {
   DeleteObjectsCommand,
   DeleteObjectCommand,
   GetObjectCommand,
-  HeadObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
@@ -46,6 +45,7 @@ export class FileSupabaseService implements FileProviderContract {
       Key: fileName,
       Body: payload.buffer,
       ContentType: payload.mimeType,
+      CacheControl: 'public, max-age=31536000, immutable',
     }));
 
     return fileName;
@@ -53,14 +53,12 @@ export class FileSupabaseService implements FileProviderContract {
 
   async getFileUrl(fileName: string, options?: FileUrlOptions): Promise<string | null> {
     try {
-      await this.client.send(new HeadObjectCommand({
-        Bucket: this.bucketName,
-        Key: fileName,
-      }));
-
+      // ponytail: UUID object keys are immutable; skip a bucket HEAD round trip
+      // and let the client fallback handle the rare missing object.
       const command = new GetObjectCommand({
         Bucket: this.bucketName,
         Key: fileName,
+        ResponseCacheControl: 'public, max-age=3600, stale-while-revalidate=86400',
         ...(options?.forceDownload
           ? { ResponseContentDisposition: `attachment; filename="${options.downloadName ?? fileName}"` }
           : {}),

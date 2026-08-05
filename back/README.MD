@@ -531,5 +531,23 @@ La documentación completa está disponible en `http://localhost:3000/docs` (Swa
 
 ## 📁 Documentación adicional
 
+### Estructura del backend
+
+```text
+src/
+├── app.ts                 # Composición y arranque de Express
+├── config/                # Variables y configuración de infraestructura
+├── core/                  # Contratos y comportamiento transversal
+├── middlewares/           # Autenticación, API key y manejo HTTP
+├── modules/               # Casos de uso por dominio: admin, contenido, archivos, etc.
+├── repositories/          # Acceso y persistencia de datos
+├── routes/                # Adaptadores HTTP públicos y administrativos
+├── templates/             # Plantillas de correo y documentos
+├── types/                 # Tipos compartidos
+└── utils/                 # Utilidades sin estado
+```
+
+Las rutas traducen HTTP y delegan en módulos; los módulos no deben depender de Express. Los proveedores Supabase/S3 quedan aislados dentro de `modules/files`.
+
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — Arquitectura del proyecto
 - [docs/CONTINUATION.md](./docs/CONTINUATION.md) — Notas de continuación

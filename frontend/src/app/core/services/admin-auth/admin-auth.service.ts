@@ -117,11 +117,16 @@ export class AdminAuthService extends GlobalHttpService {
     >(API_ADMIN_ROUTES.updateUser(id), payload, RequestMethod.PATCH);
   }
 
-  async runSeedInitial(): Promise<{
-    message: string;
-    seeded?: boolean;
-    count?: number;
-  }> {
+  async runSeedInitial(
+    preset: 'starter' | 'demo-personal' = 'starter',
+  ): Promise<{ message: string; seeded?: boolean; count?: number }> {
+    if (preset === 'demo-personal') {
+      return this.makeRequest<
+        { message: string; seeded?: boolean; count?: number },
+        object
+      >(API_ADMIN_ROUTES.seedDemoPersonal, {}, RequestMethod.POST);
+    }
+
     return this.makeRequest<
       { message: string; seeded?: boolean; count?: number },
       object
@@ -157,7 +162,7 @@ export class AdminAuthService extends GlobalHttpService {
       };
     }
 
-    const result = await this.runSeedInitial();
+    const result = await this.runSeedInitial('starter');
     return {
       ensured: true,
       status,

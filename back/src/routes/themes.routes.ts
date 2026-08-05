@@ -17,14 +17,18 @@ export const themesRouter = Router();
 
 themesRouter.get(
   '/',
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    res.vary('Authorization');
+    res.set('Cache-Control', req.header('authorization') ? 'private, no-store' : 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400');
     res.json(await listThemes());
   }),
 );
 
 themesRouter.get(
   '/active',
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    res.vary('Authorization');
+    res.set('Cache-Control', req.header('authorization') ? 'private, no-store' : 'public, max-age=0, s-maxage=60, stale-while-revalidate=3600');
     const theme = await getActiveTheme();
     res.json(theme);
   }),

@@ -136,7 +136,7 @@ async function uploadSeedResume(title: string, fileName: string) {
   });
 }
 
-type SeedPreset = 'starter';
+type SeedPreset = 'starter' | 'demo-personal';
 const INITIAL_PLATFORM_SETUP_KEY = 'initial_platform_setup';
 export const BOOTSTRAP_ADMIN_EMAIL = 'admin@portfolio.local';
 const BOOTSTRAP_ADMIN_USERNAME = 'admin';
@@ -220,6 +220,10 @@ interface SeedAssets {
   heroSlideFallbackImage: string;
   projectFallbackImage: string;
   projectPlaceholder: string;
+  personalHeaderLogo: string;
+  personalAboutPrimaryImage: string;
+  personalAboutSecondaryImage: string;
+  personalFooterCenterImage: string;
 }
 
 interface SeedBundle {
@@ -261,6 +265,10 @@ async function loadSeedAssets(): Promise<SeedAssets> {
     starterAboutPrimaryImage,
     starterAboutSecondaryImage,
     starterFooterCenterImage,
+    personalHeaderLogo,
+    personalAboutPrimaryImage,
+    personalAboutSecondaryImage,
+    personalFooterCenterImage,
     heroSlideFallbackImage,
     projectFallbackImage,
     projectPlaceholder,
@@ -288,6 +296,10 @@ async function loadSeedAssets(): Promise<SeedAssets> {
     uploadSvgPlaceholder('About Photo A', 900, 1100),
     uploadSvgPlaceholder('About Photo B', 900, 1100),
     uploadSvgPlaceholder('Footer Badge', 480, 480),
+    uploadSeedAsset('archive/home/logo-yo-bh.webp'),
+    uploadSeedAsset('archive/home/PortfolioFoto1.jpg'),
+    uploadSeedAsset('archive/home/profile_v2.jpg'),
+    uploadSeedAsset('archive/home/FOOTER_CENTER_IMG.png'),
     uploadSeedAsset('shared/backgrounds/bg-1.webp'),
     uploadSeedAsset('shared/backgrounds/desktop-v3.webp'),
     uploadSvgPlaceholder('Project Placeholder', 1200, 900),
@@ -322,6 +334,10 @@ async function loadSeedAssets(): Promise<SeedAssets> {
     heroSlideFallbackImage,
     projectFallbackImage,
     projectPlaceholder,
+    personalHeaderLogo,
+    personalAboutPrimaryImage,
+    personalAboutSecondaryImage,
+    personalFooterCenterImage,
   };
 }
 
@@ -631,6 +647,188 @@ async function buildStarterSeedBundle(assets: SeedAssets): Promise<SeedBundle> {
   };
 }
 
+async function buildDemoPersonalSeedBundle(assets: SeedAssets): Promise<SeedBundle> {
+  const projects = [
+    {
+      slug: 'portfolio-cms-dinamico',
+      title: { es: 'Portfolio CMS Dinamico', en: 'Dynamic Portfolio CMS' },
+      summary: {
+        es: 'Portfolio administrable con contenido, media y seed desde backend.',
+        en: 'Admin-driven portfolio with backend-managed content, media, and seed flows.',
+      },
+      description: {
+        es: 'Proyecto personal enfocado en convertir un portfolio tradicional en una plataforma dinamica con panel administrativo, configuracion visual y recursos servidos desde backend.',
+        en: 'Personal project focused on turning a traditional portfolio into a dynamic platform with an admin panel, visual configuration, and backend-served assets.',
+      },
+      stack: ['Angular', 'Express', 'MongoDB', 'CoreUI', 'MinIO'],
+      skillSlugs: ['angular', 'node-express', 'typescript', 'bootstrap', 'docker'],
+      primarySkillSlug: 'angular',
+      images: [assets.projectPlaceholder],
+      coverImage: assets.projectPlaceholder,
+      projectLink: '',
+      codeLink: 'https://github.com/EleazarGamezD',
+      featured: true,
+      status: ProjectStatusEnum.PUBLISHED,
+      publishedAt: '2026-01-01',
+    },
+    {
+      slug: 'meraki-office-marketplace',
+      title: { es: 'Meraki Office Marketplace', en: 'Meraki Office Marketplace' },
+      summary: {
+        es: 'Marketplace con pasarelas de pago, chats y logistica.',
+        en: 'Marketplace with payment gateways, chats, and logistics integrations.',
+      },
+      description: {
+        es: 'Caso representativo de desarrollo fullstack aplicado a un marketplace con integraciones de pagos, comunicacion y operacion logistica.',
+        en: 'Representative fullstack work applied to a marketplace with payment, communication, and logistics integrations.',
+      },
+      stack: ['Angular', 'Node.js', 'Express', 'MongoDB', 'Payments'],
+      skillSlugs: ['angular', 'node-express', 'typescript', 'postman'],
+      primarySkillSlug: 'angular',
+      images: [assets.projectPlaceholder],
+      coverImage: assets.projectPlaceholder,
+      projectLink: '',
+      codeLink: '',
+      featured: true,
+      status: ProjectStatusEnum.PUBLISHED,
+      publishedAt: '2025-01-01',
+    },
+    {
+      slug: 'custom-business-platforms',
+      title: { es: 'Plataformas de Negocio a Medida', en: 'Custom Business Platforms' },
+      summary: {
+        es: 'Soluciones fullstack para operaciones, soporte y crecimiento digital.',
+        en: 'Fullstack solutions for operations, support, and digital growth.',
+      },
+      description: {
+        es: 'Compilacion de proyectos personalizados para empresas y clientes donde se priorizaron arquitectura limpia, mantenibilidad y velocidad de entrega.',
+        en: 'Compilation of tailored projects for companies and clients prioritizing clean architecture, maintainability, and delivery speed.',
+      },
+      stack: ['TypeScript', 'Angular', 'Express', 'Docker'],
+      skillSlugs: ['angular', 'typescript', 'node-express', 'docker'],
+      primarySkillSlug: 'typescript',
+      images: [assets.projectPlaceholder],
+      coverImage: assets.projectPlaceholder,
+      projectLink: '',
+      codeLink: '',
+      featured: true,
+      status: ProjectStatusEnum.PUBLISHED,
+      publishedAt: '2024-01-01',
+    },
+  ];
+
+  return {
+    projects,
+    techSkills: buildTechSkills(assets),
+    experience: buildExperience([
+      ['l4-ventures-llc', '2025 - Actual', 'L4 Ventures LLC', 'Desarrollador Fullstack, desarrollo de aplicaciones web.', 'Fullstack Developer focused on web application development.', ['angular', 'node-express', 'typescript', 'nestjs']],
+      ['meraki-office', '2024 - 2025', 'Meraki Office', 'Desarrollador Fullstack, creacion de marketplace, integracion de pasarelas de pago, chats y plataformas de logistica.', 'Fullstack Developer, marketplace creation, payment gateway integration, chat systems, and logistics platforms.', ['angular', 'node-express', 'typescript', 'postman', 'bootstrap']],
+      ['freelance', '2023 - Actual', 'Freelance', 'Desarrollador Fullstack en proyectos personalizados.', 'Fullstack Developer working on custom projects.', ['angular', 'node-express', 'typescript', 'docker']],
+      ['postouch-colombia', '2018 - 2023', 'PosTouch Colombia S.A.S', 'Jefe de departamento tecnico, soporte a sistemas fiscales y contables.', 'Head of technical department, supporting fiscal and accounting systems.', ['node-express', 'postman', 'docker']],
+      ['retail-pos-systems', '2013 - 2018', 'Retail Pos Systems Tec. C.A.', 'Jefe de departamento tecnico, soporte a sistemas fiscales y contables.', 'Head of technical department, supporting fiscal and accounting systems.', ['typescript', 'bootstrap']],
+    ]),
+    education: [],
+    certifications: [],
+    testimonials: buildTestimonials([
+      ['arian-valdivieso', 'Arian Valdivieso', 'COO', 'Meraki Office', 'Eleazar demostro ser un miembro excepcional del equipo, destacandose por su naturaleza proactiva y sus notables habilidades de adaptacion. Su compromiso con los proyectos y entusiasmo por aprender contribuyo significativamente a nuestro exito en Meraki.', 'Eleazar proved to be an exceptional team member, standing out for his proactive nature and remarkable adaptability. His commitment to projects and eagerness to learn contributed significantly to our success at Meraki.'],
+      ['wilhelm-flores', 'Wilhelm Flores', 'Full Stack Developer', 'Meraki Office', 'Eleazar es un excelente solucionador de problemas. Su capacidad para pensar fuera de lo convencional y proponer soluciones escalables fue clave para el exito de nuestros proyectos.', 'Eleazar is an excellent problem solver. His ability to think beyond the conventional and propose scalable solutions was key to the success of our projects.'],
+      ['elvis-garcia', 'Elvis Garcia', 'Backend Developer / DevOps', 'Meraki Office', 'Trabaje con Eleazar resolviendo problemas tecnicos de forma eficiente y profesional. Durante nuestro tiempo juntos, demostro ser sumamente efectivo generando soluciones escalables y robustas para el equipo.', 'I worked with Eleazar solving technical issues efficiently and professionally. During our time together, he proved highly effective at delivering scalable and robust solutions for the team.'],
+    ]),
+    socialLinks: buildSocialLinks([
+      ['github', 'GitHub', 'https://github.com/EleazarGamezD', 'bi bi-github'],
+      ['linkedin', 'LinkedIn', 'https://www.linkedin.com/in/eleazargamez/', 'bi bi-linkedin'],
+      ['x', 'X', 'https://x.com/Eleazar_Gamez', 'bi bi-twitter-x'],
+    ]),
+    resumes: await buildResumes([
+      ['eleazar-gamez-cv-es', 'Eleazar Gamez - CV Español', 'Eleazar Gamez - CV English', 'eleazar-gamez-cv-es.pdf', 'es'],
+      ['eleazar-gamez-cv-en', 'Eleazar Gamez - CV Español', 'Eleazar Gamez - CV English', 'eleazar-gamez-cv-en.pdf', 'en'],
+    ]),
+    profile: {
+      key: ProfileKeyEnum.MAIN_PROFILE,
+      slug: ProfileKeyEnum.MAIN_PROFILE,
+      label: { es: 'Eleazar Gamez', en: 'Eleazar Gamez' },
+      title: {
+        es: 'Eleazar Gamez Fullstack Developer',
+        en: 'Eleazar Gamez Fullstack Developer',
+      },
+      description: {
+        es: 'Portfolio profesional de Eleazar Gamez, Fullstack Developer especializado en Angular, Node.js y mas tecnologias web.',
+        en: 'Professional portfolio of Eleazar Gamez, Fullstack Developer focused on Angular, Node.js, and modern web technologies.',
+      },
+      availability: 'Disponible para nuevos proyectos',
+      location: 'Colombia',
+      email: 'eleazar.gamezd@gmail.com',
+      phone: '',
+      metadata: {
+        about: {
+          es: 'Desarrollador Fullstack con experiencia construyendo aplicaciones web, marketplaces y paneles administrativos. Mi enfoque combina producto, arquitectura y ejecucion tecnica para transformar ideas en soluciones funcionales y mantenibles.',
+          en: 'Fullstack Developer with experience building web applications, marketplaces, and admin dashboards. My approach combines product thinking, architecture, and technical execution to turn ideas into functional, maintainable solutions.',
+        },
+        contactIntroTitle: {
+          es: 'Di hola!, Say hello!, Say hi!, Let’s talk!',
+          en: 'Di hola!, Say hello!, Say hi!, Let’s talk!',
+        },
+        contactIntro: {
+          es: '¿Listo para crear algo extraordinario juntos? Si tienes un proyecto en mente, buscas colaboración o simplemente quieres charlar sobre desarrollo web, conversemos. Estoy siempre abierto a nuevas oportunidades y desafíos que nos permitan transformar ideas en experiencias digitales memorables. Hablemos de cómo puedo aportar valor a tu próximo proyecto.',
+          en: 'Ready to build something extraordinary together? If you have a project in mind, are looking for collaboration, or just want to talk about web development, let’s talk. I am always open to new opportunities and challenges that transform ideas into memorable digital experiences. Let’s discuss how I can add value to your next project.',
+        },
+        heroSlides: [
+          {
+            title: { es: 'Desarrollador web', en: 'Web developer' },
+            description: {
+              es: 'Construyo experiencias web completas desde interfaz hasta backend.',
+              en: 'I build complete web experiences from interface to backend.',
+            },
+            image: assets.heroSlideFallbackImage,
+          },
+          {
+            title: { es: 'Desarrollador backend', en: 'Backend developer' },
+            description: {
+              es: 'Diseño APIs, flujos de negocio y servicios listos para escalar.',
+              en: 'I design APIs, business flows, and services ready to scale.',
+            },
+            image: assets.heroKeyboardBackground,
+          },
+          {
+            title: { es: 'Desarrollador frontend', en: 'Frontend developer' },
+            description: {
+              es: 'Transformo interfaces en experiencias claras, modernas y configurables.',
+              en: 'I turn interfaces into clear, modern, and configurable experiences.',
+            },
+            image: assets.heroWallpaperBackground,
+          },
+        ],
+        portfolioMedia: {
+          headerLogo: assets.personalHeaderLogo,
+          aboutPrimaryImage: assets.personalAboutPrimaryImage,
+          aboutSecondaryImage: assets.personalAboutSecondaryImage,
+          footerCenterImage: assets.personalFooterCenterImage,
+          aboutSectionBackground: assets.sectionBackgroundPattern,
+          aboutSectionTransparentBackground: false,
+          cvHeroBackground: assets.cvHeroBackground,
+          cvSectionBackground: assets.cvSectionBackground,
+          heroSlideFallbackImage: assets.heroSlideFallbackImage,
+          projectFallbackImage: assets.projectFallbackImage,
+          projectsSectionBackground: assets.sectionBackgroundPattern,
+          projectsSectionTransparentBackground: false,
+          testimonialsSectionBackground: assets.sectionBackgroundPattern,
+          testimonialsSectionTransparentBackground: false,
+          contactSectionBackground: assets.sectionBackgroundPattern,
+          contactSectionTransparentBackground: false,
+          decorativeCloudIcon: assets.cloudIcon,
+          decorativeWebDevelopmentIcon: assets.webDevelopmentIcon,
+          decorativeMultitaskIcon: assets.multitaskIcon,
+          decorativeApiIcon: assets.apiIcon,
+          decorativeServerIcon: assets.serverIcon,
+          decorativeRainDigits: assets.rainDigits,
+          decorativeWebBackground: assets.webBackground,
+          testimonialLogos: [],
+        },
+      },
+    },
+  };
+}
+
 async function createBootstrapAdminIfNeeded() {
   const adminState = await getAdminAccountState();
   const db = getDatabase();
@@ -701,7 +899,9 @@ async function runSeedPreset(
   }
 
   const assets = await loadSeedAssets();
-  const bundle = await buildStarterSeedBundle(assets);
+  const bundle = await (preset === 'demo-personal'
+    ? buildDemoPersonalSeedBundle(assets)
+    : buildStarterSeedBundle(assets));
 
   // Insert skills first so we can resolve slug→id for projects and experience
   console.log(`[seed] Inserting ${bundle.techSkills.length} tech skills...`);
@@ -807,6 +1007,9 @@ export async function seedStarterContent() {
   return runSeedPreset('starter');
 }
 
+export async function seedDemoPersonalContent() {
+  return runSeedPreset('demo-personal');
+}
 
 export async function seedInitialContent() {
   return seedStarterContent();
@@ -976,6 +1179,18 @@ export async function getInitialSeedStatus(): Promise<InitialSeedStatus> {
 
 export async function ensureInitialPlatformSetup(preset: SeedPreset = 'starter') {
   let statusBefore = await getInitialSeedStatus();
+
+  if (preset !== 'starter') {
+    const result = await runSeedPreset('demo-personal', { destructiveReset: false });
+    return {
+      ensured: true,
+      action: 'seed_demo_personal',
+      statusBefore,
+      statusAfter: await getInitialSeedStatus(),
+      seed: result,
+      themes: await seedDefaultThemes(),
+    };
+  }
 
   let seedResult: Awaited<ReturnType<typeof seedStarterContent>> | null = null;
   let bootstrapResult: { seeded: boolean; reason: string } | null = null;

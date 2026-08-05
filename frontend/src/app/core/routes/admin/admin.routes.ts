@@ -12,4 +12,5 @@ export const API_ADMIN_ROUTES = {
   dashboardMetrics: `${environment.apiUrl}/admin/dashboard/metrics`,
   seedStatus: `${environment.apiUrl}/admin/seed-status`,
   seedInitial: `${environment.apiUrl}/admin/seed-initial`,
+  seedDemoPersonal: `${environment.apiUrl}/admin/seed-demo-personal`,
 };

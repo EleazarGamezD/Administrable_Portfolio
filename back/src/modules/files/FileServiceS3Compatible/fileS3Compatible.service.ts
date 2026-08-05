@@ -75,6 +75,7 @@ export class FileS3CompatibleService implements FileProviderContract {
 
     await this.client.putObject(this.bucketName, fileName, payload.buffer, payload.size, {
       'Content-Type': payload.mimeType,
+      'Cache-Control': 'public, max-age=31536000, immutable',
     });
 
     return fileName;
@@ -82,9 +83,10 @@ export class FileS3CompatibleService implements FileProviderContract {
 
   async getFileUrl(fileName: string, options?: FileUrlOptions) {
     try {
-      await this.client.statObject(this.bucketName, fileName);
+      // ponytail: UUID object keys are immutable; skip a bucket HEAD round trip
+      // and let the client fallback handle the rare missing object.
       const requestParams: Record<string, string> = {
-        'response-cache-control': 'max-age=3600',
+        'response-cache-control': 'public, max-age=3600, stale-while-revalidate=86400',
       };
 
       if (options?.forceDownload) {

@@ -21,7 +21,9 @@ export const contentRouter = Router();
 
 contentRouter.get(
   '/profile',
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    res.vary('Authorization');
+    res.set('Cache-Control', req.header('authorization') ? 'private, no-store' : 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400');
     res.json(await getProfile());
   }),
 );
@@ -41,6 +43,7 @@ contentRouter.get(
     const { buffer, fileName } = await generateCvPdf(lang);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.setHeader('X-CV-PDF-Filename', fileName);
     res.setHeader('Content-Length', buffer.length);
     res.end(buffer);
   }),
@@ -52,6 +55,8 @@ for (const resourceName of resourceNames) {
   contentRouter.get(
     `/${resourceName}`,
     asyncHandler(async (req, res) => {
+      res.vary('Authorization');
+      res.set('Cache-Control', req.header('authorization') ? 'private, no-store' : 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400');
       const paginationOptions = parsePaginationQuery(req.query as ContentListQuery);
 
       if (!hasPaginationQuery(paginationOptions)) {

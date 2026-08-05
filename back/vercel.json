@@ -19,12 +19,6 @@
   ],
   "headers": [
     {
-      "source": "/api/(projects|skills|content|themes|socialLinks)(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-store" }
-      ]
-    },
-    {
       "source": "/health",
       "headers": [
         { "key": "Cache-Control", "value": "no-store" }

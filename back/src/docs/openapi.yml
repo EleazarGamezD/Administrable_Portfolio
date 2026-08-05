@@ -258,6 +258,16 @@ paths:
         '200':
           description: Theme seed executed
 
+  /api/admin/seed-demo-personal:
+    post:
+      tags: [Admin]
+      summary: Run personal demo seed
+      security:
+        - apiKeyAuth: []
+      responses:
+        '200':
+          description: Demo seed executed
+
   /api/projects:
     get:
       tags: [Projects]
