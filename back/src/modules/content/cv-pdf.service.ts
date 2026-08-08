@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import puppeteer from 'puppeteer';
+import chromium from '@sparticuz/chromium-min';
 
 import { getDatabase } from '../../config/db.js';
 import { ContentCollectionEnum } from '../../core/enums/content-collection.enum.js';
@@ -47,6 +48,8 @@ interface CvCertificationEntry {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const TEMPLATE_PATH = path.resolve(__dirname, '../../assets/templates/cv-ats.html');
+const DEFAULT_CHROMIUM_PACK_URL =
+  'https://github.com/Sparticuz/chromium/releases/download/v149.0.0/chromium-v149.0.0-pack.x64.tar';
 
 function getText(obj: { es?: string; en?: string } | undefined, lang: Lang): string {
   if (!obj) return '';
@@ -123,10 +126,18 @@ function replaceTemplateTokens(template: string, tokens: Record<string, string>)
   return template.replace(/\{\{(\w+)\}\}/gu, (_match, key: string) => tokens[key] ?? '');
 }
 
+/**
+ * Renders the CV with bundled Chrome locally and serverless Chromium on Vercel.
+ */
 async function renderHtmlToPdf(html: string): Promise<Buffer> {
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  const executablePath = isServerless
+    ? await chromium.executablePath(process.env.CHROMIUM_REMOTE_PACK_URL || DEFAULT_CHROMIUM_PACK_URL)
+    : undefined;
   const browser = await puppeteer.launch({
-    args: ['--no-sandbox', '--disable-setuid-sandbox'],
-    headless: true,
+    args: isServerless ? chromium.args : ['--no-sandbox', '--disable-setuid-sandbox'],
+    executablePath,
+    headless: isServerless ? 'shell' : true,
   });
 
   try {
