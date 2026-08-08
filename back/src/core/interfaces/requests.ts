@@ -37,6 +37,8 @@ export interface ContentListQuery extends JsonObject {
   limit?: number | string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
+  search?: string;
+  category?: string;
 }
 
 export interface ContentPayload extends JsonObject {

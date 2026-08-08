@@ -6,6 +6,8 @@ import type { IPaginationOptions } from '../core/interfaces/common.interface.js'
 import { requireApiKey } from '../middlewares/api-key.middleware.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import { getSingleParam } from '../utils/request-param.js';
+import { TechSkillCategoryEnum, techSkillCategoryValues } from '../core/enums/tech-skill-category.enum.js';
+import { ContentResourceEnum } from '../core/enums/content-resource.enum.js';
 import {
   createContentItem,
   deleteContentItem,
@@ -64,7 +66,7 @@ for (const resourceName of resourceNames) {
         return;
       }
 
-      res.json(await listContentPaginated(resourceName, paginationOptions));
+      res.json(await listContentPaginated(resourceName, paginationOptions, parseSkillFilters(resourceName, req.query as ContentListQuery)));
     }),
   );
 
@@ -97,6 +99,15 @@ for (const resourceName of resourceNames) {
       res.json(await deleteContentItem(resourceName, getSingleParam(req.params.id, 'id')));
     }),
   );
+}
+
+function parseSkillFilters(resourceName: string, query: ContentListQuery): { search?: string; category?: TechSkillCategoryEnum } {
+  if (resourceName !== ContentResourceEnum.TECH_SKILLS) return {};
+  const search = typeof query.search === 'string' ? query.search.trim() : '';
+  const category = typeof query.category === 'string' && techSkillCategoryValues.includes(query.category as TechSkillCategoryEnum)
+    ? query.category as TechSkillCategoryEnum
+    : undefined;
+  return { search: search || undefined, category };
 }
 
 function parsePaginationQuery(query: ContentListQuery): IPaginationOptions {

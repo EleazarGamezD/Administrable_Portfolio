@@ -104,42 +104,6 @@
   font-weight: 900;
 }
 
-.skill-hero__meta {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
-  margin-top: 0.15rem;
-}
-
-.skill-hero__meta-card {
-  padding: 0.95rem 1rem;
-  border: 1px solid var(--skill-soft-line);
-  border-radius: 1.2rem;
-  background: var(--skill-surface);
-
-  strong {
-    display: block;
-    margin-top: 0.18rem;
-    color: var(--skill-ink);
-    font-size: 0.98rem;
-  }
-
-  small {
-    display: block;
-    margin-top: 0.3rem;
-    color: var(--skill-muted);
-    line-height: 1.5;
-  }
-}
-
-.skill-hero__meta-label {
-  color: var(--skill-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 0.72rem;
-  font-weight: 900;
-}
-
 .skill-hero__preview {
   grid-area: preview;
   display: flex;
@@ -268,6 +232,70 @@
   }
 }
 
+.skill-icon-library {
+  margin-bottom: 1.1rem;
+}
+
+.skill-icon-search {
+  margin-bottom: 1rem;
+}
+
+.skill-icon-library__label {
+  display: block;
+  margin-bottom: 0.65rem;
+  color: var(--skill-muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.skill-icon-library__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.skill-icon-option {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem;
+  border: 1px solid var(--skill-soft-line);
+  border-radius: 0.8rem;
+  background: var(--skill-surface);
+  color: var(--skill-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--skill-accent);
+    outline: none;
+  }
+
+  img {
+    width: 1.8rem;
+    height: 1.8rem;
+    flex: 0 0 1.8rem;
+    object-fit: contain;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.skill-icon-library__empty {
+  margin: 0 0 1rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.9rem;
+  background: var(--skill-surface);
+  color: var(--skill-muted);
+  font-size: 0.88rem;
+}
+
 .skill-field-stack {
   display: flex;
   flex-direction: column;
@@ -376,10 +404,6 @@
     align-items: flex-start;
   }
 
-  .skill-hero__meta {
-    grid-template-columns: 1fr;
-  }
-
   .skill-preview-card__tile,
   .skill-toggle-card,
   .skill-form__footer {
@@ -391,5 +415,9 @@
     width: 5rem;
     height: 5rem;
     flex-basis: 5rem;
+  }
+
+  .skill-icon-library__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
