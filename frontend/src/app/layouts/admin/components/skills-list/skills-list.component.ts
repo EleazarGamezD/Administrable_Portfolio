@@ -65,7 +65,7 @@ export class SkillsListComponent {
 
   getSkillCategory(skill: IApiTechSkill): string {
     const category = skill.metadata?.category;
-    return TECH_SKILL_CATEGORY_OPTIONS.find((option) => option.value === category)?.label ?? 'Sin categoría';
+    return this.categoryOptions.find((option) => option.value === category)?.label ?? 'Sin categoría';
   }
 
   get visiblePages(): number[] {
