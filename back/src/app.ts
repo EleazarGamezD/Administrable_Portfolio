@@ -56,6 +56,7 @@ export function createApp() {
   );
   app.use(
     cors({
+      exposedHeaders: ['Content-Disposition', 'X-CV-PDF-Filename'],
       origin(origin, callback) {
         if (env.corsOrigin === '*' || !origin) {
           callback(null, true);

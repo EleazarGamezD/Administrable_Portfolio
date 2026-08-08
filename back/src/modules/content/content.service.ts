@@ -2,6 +2,8 @@ import type { IPaginationOptions, IPaginationResponse } from '../../core/interfa
 import { ContentCollectionEnum } from '../../core/enums/content-collection.enum.js';
 import { ContentResourceEnum } from '../../core/enums/content-resource.enum.js';
 import { ProfileKeyEnum } from '../../core/enums/profile-key.enum.js';
+import { techSkillCategoryValues } from '../../core/enums/tech-skill-category.enum.js';
+import type { Filter } from 'mongodb';
 import type { ContentDocument, ExperiencePeriod, ProfileDocument } from '../../core/interfaces/domain.js';
 import type { ContentPayload, ProfilePayload } from '../../core/interfaces/requests.js';
 import type { ContentResourceName } from '../../core/types/content.js';
@@ -356,6 +358,11 @@ async function normalizeLocalizedContent(
     }
 
     const label = normalizeTechSkillLabel(rawLabel);
+    const metadata = isJsonObject(payload.metadata) ? payload.metadata : defaults.metadata || {};
+    const category = metadata.category;
+    if (category !== undefined && !techSkillCategoryValues.includes(category as never)) {
+      throw createHttpError(400, 'Invalid tech skill category.');
+    }
     const slug = await buildUniqueTechSkillSlug(
       label,
       async (candidate) => getRepository(resourceName).findOne({ slug: candidate }),
@@ -373,7 +380,7 @@ async function normalizeLocalizedContent(
       href: '',
       order: Number.isFinite(Number(payload.order)) ? Number(payload.order) : defaults.order || 0,
       active: typeof payload.active === 'boolean' ? payload.active : defaults.active ?? true,
-      metadata: isJsonObject(payload.metadata) ? payload.metadata : defaults.metadata || {},
+      metadata,
       fileName: '',
       mimeType: '',
       base64: '',
@@ -519,9 +526,21 @@ export async function listContent(resourceName: ContentResourceName) {
 export async function listContentPaginated(
   resourceName: ContentResourceName,
   paginationOptions: IPaginationOptions = {},
+  filters: { search?: string; category?: string } = {},
 ): Promise<IPaginationResponse<NonNullable<Awaited<ReturnType<typeof resolveContentItem>>>>> {
+  const query: Filter<ContentDocument> = {};
+  if (resourceName === ContentResourceEnum.TECH_SKILLS) {
+    if (filters.search) {
+      query.$or = [
+        { 'label.es': { $regex: escapeRegex(filters.search), $options: 'i' } },
+        { 'label.en': { $regex: escapeRegex(filters.search), $options: 'i' } },
+      ];
+    }
+    if (filters.category) query['metadata.category'] = filters.category;
+  }
+
   const paginatedItems = await getRepository(resourceName).findPaginated(
-    {},
+    query,
     { sort: { order: 1, createdAt: -1 } },
     paginationOptions,
   );
@@ -629,4 +648,8 @@ export async function deleteContentItem(resourceName: ContentResourceName, id: s
   }
 
   return { deleted: true };
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 }

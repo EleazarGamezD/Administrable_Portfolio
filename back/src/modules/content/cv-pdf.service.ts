@@ -8,7 +8,9 @@ import { getDatabase } from '../../config/db.js';
 import { ContentCollectionEnum } from '../../core/enums/content-collection.enum.js';
 import { DatabaseCollectionEnum } from '../../core/enums/database-collection.enum.js';
 import { ProfileKeyEnum } from '../../core/enums/profile-key.enum.js';
-import type { ContentDocument, ExperiencePeriod, ProfileDocument } from '../../core/interfaces/domain.js';
+import { ProjectStatusEnum } from '../../core/enums/project-status.enum.js';
+import { TechSkillCategoryEnum, techSkillCategoryValues } from '../../core/enums/tech-skill-category.enum.js';
+import type { ContentDocument, ExperiencePeriod, ProfileDocument, ProjectDocument } from '../../core/interfaces/domain.js';
 
 type Lang = 'es' | 'en';
 
@@ -103,7 +105,7 @@ function makeDownloadFileName(fullName: string, lang: Lang): string {
   const [firstName = 'portfolio', ...rest] = normalizedName.split(' ');
   const lastName = rest.at(-1) || 'owner';
 
-  return `${firstName}_${lastName}_${lang}_cv.pdf`;
+  return `${firstName}${lastName}-cv-${lang}.pdf`;
 }
 
 function renderListItems(items: string[]): string {
@@ -113,8 +115,8 @@ function renderListItems(items: string[]): string {
 function renderContactItem(value: string, href?: string): string {
   if (!value) return '';
   const safeValue = escapeHtml(value);
-  if (!href) return `<li>${safeValue}</li>`;
-  return `<li><a href="${escapeHtml(href)}">${safeValue}</a></li>`;
+  if (!href) return safeValue;
+  return `<a href="${escapeHtml(href)}">${safeValue}</a>`;
 }
 
 function replaceTemplateTokens(template: string, tokens: Record<string, string>): string {
@@ -148,29 +150,24 @@ function renderSection(title: string, body: string): string {
 }
 
 function renderSkillGroups(groupedSkills: Map<string, string[]>, allSkillNames: string[], lang: Lang): string {
-  const groupLabels: Record<string, { es: string; en: string }> = {
-    languages: { es: 'Lenguajes', en: 'Languages' },
-    language: { es: 'Lenguajes', en: 'Languages' },
-    backend: { es: 'Backend', en: 'Backend' },
-    frontend: { es: 'Frontend', en: 'Frontend' },
-    database: { es: 'Base de datos', en: 'Database' },
-    databases: { es: 'Base de datos', en: 'Database' },
-    devops: { es: 'DevOps', en: 'DevOps' },
-    tools: { es: 'Herramientas y extras', en: 'Tools and extras' },
-    extras: { es: 'Herramientas y extras', en: 'Tools and extras' },
+  const groupLabels: Record<TechSkillCategoryEnum, { es: string; en: string }> = {
+    [TechSkillCategoryEnum.LANGUAGES]: { es: 'Lenguajes', en: 'Languages' },
+    [TechSkillCategoryEnum.BACKEND]: { es: 'Backend', en: 'Backend' },
+    [TechSkillCategoryEnum.FRONTEND]: { es: 'Frontend', en: 'Frontend' },
+    [TechSkillCategoryEnum.DATA_TESTING]: { es: 'Datos y pruebas', en: 'Data and testing' },
+    [TechSkillCategoryEnum.DEVOPS]: { es: 'Cloud y DevOps', en: 'Cloud and DevOps' },
+    [TechSkillCategoryEnum.TOOLS]: { es: 'Herramientas', en: 'Tools' },
   };
 
-  const categorizedEntries = [...groupedSkills.entries()].filter(([groupName]) => Boolean(groupName));
+  const categorizedEntries = [...groupedSkills.entries()].filter(([groupName, skills]) => Boolean(groupName) && skills.length > 0);
   if (categorizedEntries.length === 0) {
-    return `<p>${escapeHtml(allSkillNames.join(', '))}</p>`;
+    return `<tr><td>${lang === 'es' ? 'Tecnologías' : 'Technologies'}</td><td>${escapeHtml(allSkillNames.join(', '))}</td></tr>`;
   }
 
   const html = categorizedEntries
     .map(([groupName, skills]) => {
-      const normalizedGroupKey = groupName.trim().toLowerCase();
-      const translatedLabel = groupLabels[normalizedGroupKey];
-      const displayLabel = translatedLabel ? translatedLabel[lang] : groupName;
-      return `<p class="skill-group"><strong>${escapeHtml(displayLabel)}:</strong> ${escapeHtml(skills.join(', '))}</p>`;
+      const displayLabel = groupLabels[groupName as TechSkillCategoryEnum][lang];
+      return `<tr><td>${escapeHtml(displayLabel)}</td><td>${escapeHtml(skills.join(', '))}</td></tr>`;
     })
     .join('');
 
@@ -179,7 +176,7 @@ function renderSkillGroups(groupedSkills: Map<string, string[]>, allSkillNames: 
     return html;
   }
 
-  return `${html}<p class="skill-group"><strong>${lang === 'es' ? 'Otros' : 'Other'}:</strong> ${escapeHtml(uncategorizedItems.join(', '))}</p>`;
+  return `${html}<tr><td>${lang === 'es' ? 'Otros' : 'Other'}</td><td>${escapeHtml(uncategorizedItems.join(', '))}</td></tr>`;
 }
 
 function renderExperience(entries: CvExperienceEntry[], lang: Lang): string {
@@ -187,18 +184,20 @@ function renderExperience(entries: CvExperienceEntry[], lang: Lang): string {
     .map((entry) => {
       const roleTitle = entry.title && entry.title !== entry.company ? entry.title : '';
       const header = [
-        `<h3>${escapeHtml(entry.company)}</h3>`,
-        '<div class="role-meta">',
-        roleTitle ? `<span class="position">${escapeHtml(roleTitle)}</span>` : '<span></span>',
-        entry.period ? `<span class="period">${escapeHtml(entry.period)}</span>` : '',
+        '<div class="job-header">',
+        '<div class="job-company-role">',
+        `<span class="company">${escapeHtml(entry.company)}</span>`,
+        roleTitle ? `<span class="role"> - ${escapeHtml(roleTitle)}</span>` : '',
+        '</div>',
+        entry.period ? `<div class="job-date">${escapeHtml(entry.period)}</div>` : '',
         '</div>',
       ].join('');
-      const bullets = entry.descriptionLines.length > 0 ? `<ul>${renderListItems(entry.descriptionLines)}</ul>` : '';
+      const bullets = entry.descriptionLines.length > 0 ? `<ul class="bullet-list">${renderListItems(entry.descriptionLines)}</ul>` : '';
       const techStack = entry.skills.length > 0
         ? `<p class="tech-stack"><strong>${lang === 'es' ? 'Stack usado' : 'Tech stack'}:</strong> ${escapeHtml(entry.skills.join(', '))}</p>`
         : '';
 
-      return `<article class="role">${header}${bullets}${techStack}</article>`;
+      return `<article class="experience-item">${header}${bullets}${techStack}</article>`;
     })
     .join('');
 }
@@ -253,12 +252,17 @@ function renderCertifications(entries: CvCertificationEntry[], lang: Lang): stri
 export async function generateCvPdf(lang: Lang): Promise<CvPdfResult> {
   const database = getDatabase();
 
-  const [profile, experience, education, certifications, techSkills, socialLinks] = await Promise.all([
+  const [profile, experience, projects, education, certifications, techSkills, socialLinks] = await Promise.all([
     database.collection<ProfileDocument>(DatabaseCollectionEnum.PROFILE).findOne({ key: ProfileKeyEnum.MAIN_PROFILE }),
     database
       .collection<ContentDocument>(ContentCollectionEnum.EXPERIENCE)
       .find({ active: true })
       .sort({ order: 1, createdAt: -1 })
+      .toArray(),
+    database
+      .collection<ProjectDocument>(DatabaseCollectionEnum.PROJECTS)
+      .find({ featured: true, status: ProjectStatusEnum.PUBLISHED })
+      .sort({ publishedAt: -1, createdAt: -1 })
       .toArray(),
     database
       .collection<ContentDocument>(ContentCollectionEnum.EDUCATION)
@@ -309,16 +313,12 @@ export async function generateCvPdf(lang: Lang): Promise<CvPdfResult> {
     .map((skill) => normalizeText(getText(skill.label, lang) || getText(skill.title, lang)))
     .filter(Boolean);
 
-  const groupedSkills = new Map<string, string[]>();
+  const groupedSkills = new Map<string, string[]>(techSkillCategoryValues.map((category) => [category, []]));
   for (const skill of techSkills) {
     const skillName = normalizeText(getText(skill.label, lang) || getText(skill.title, lang));
     if (!skillName) continue;
-    const groupName =
-      metaStr(skill.metadata, 'category') ||
-      metaStr(skill.metadata, 'group') ||
-      metaStr(skill.metadata, 'section') ||
-      metaStr(skill.metadata, 'type') ||
-      '';
+    const category = metaStr(skill.metadata, 'category');
+    const groupName = techSkillCategoryValues.includes(category as TechSkillCategoryEnum) ? category : '';
 
     const bucket = groupedSkills.get(groupName) || [];
     bucket.push(skillName);
@@ -368,25 +368,30 @@ export async function generateCvPdf(lang: Lang): Promise<CvPdfResult> {
   });
 
   const template = await readFile(TEMPLATE_PATH, 'utf-8');
-  const contactItems = [
+  const primaryContactItems = [
     renderContactItem(location),
     renderContactItem(phone),
     renderContactItem(email, email ? `mailto:${email}` : undefined),
-    ...socialEntries.map((entry) => renderContactItem(entry.href || entry.label, entry.href || undefined)),
-  ].join('');
+  ].filter(Boolean).join('<span class="separator"> | </span>');
+  const socialContactItems = socialEntries
+    .map((entry) => renderContactItem(entry.label || entry.href, entry.href || undefined))
+    .filter(Boolean)
+    .join('<span class="separator"> | </span>');
   const html = replaceTemplateTokens(template, {
     lang,
     documentTitle: escapeHtml(lang === 'es' ? `CV - ${fullName}` : `Resume - ${fullName}`),
     fullName: escapeHtml(fullName),
-    headline: escapeHtml(headline),
-    contactItems,
+    headlineSection: headline ? `<p class="cv-title">${escapeHtml(headline)}</p>` : '',
+    primaryContactSection: primaryContactItems ? `<p class="contact-line">${primaryContactItems}</p>` : '',
+    socialContactSection: socialContactItems ? `<p class="contact-line">${socialContactItems}</p>` : '',
     summarySection: about
-      ? renderSection(lang === 'es' ? 'Perfil profesional' : 'Professional Summary', `<p class="summary">${escapeHtml(about)}</p>`)
+      ? renderSection(lang === 'es' ? 'Perfil profesional' : 'Professional Profile', `<p class="summary">${escapeHtml(about)}</p>`)
       : '',
     skillsSection: allSkillNames.length > 0
-      ? renderSection(lang === 'es' ? 'Habilidades técnicas' : 'Technical Skills', renderSkillGroups(groupedSkills, allSkillNames, lang))
+      ? renderSection(lang === 'es' ? 'Competencias técnicas' : 'Technical Skills', `<table class="skills-table" aria-label="Technical skills"><tbody>${renderSkillGroups(groupedSkills, allSkillNames, lang)}</tbody></table>`)
       : '',
     experienceSection: renderSection(lang === 'es' ? 'Experiencia profesional' : 'Professional Experience', renderExperience(experienceEntries, lang)),
+    projectsSection: renderSection(lang === 'es' ? 'Proyectos destacados' : 'Featured Projects', renderProjects(projects, lang)),
     educationSection: renderSection(lang === 'es' ? 'Educación' : 'Education', renderEducation(educationEntries, lang)),
     certificationsSection: renderSection(lang === 'es' ? 'Certificaciones' : 'Certifications', renderCertifications(certificationEntries, lang)),
   });
@@ -396,4 +401,14 @@ export async function generateCvPdf(lang: Lang): Promise<CvPdfResult> {
     fileName: makeDownloadFileName(fullName, lang),
     html,
   };
+}
+
+function renderProjects(entries: ProjectDocument[], lang: Lang): string {
+  const items = entries.map((entry) => {
+    const name = normalizeText(getText(entry.title, lang));
+    const description = normalizeText(getText(entry.summary, lang) || getText(entry.description, lang));
+    return `<li><span class="project-name">${escapeHtml(name)}</span>${description ? ` - ${escapeHtml(description)}` : ''}</li>`;
+  });
+
+  return items.length > 0 ? `<ul class="project-list">${items.join('')}</ul>` : '';
 }
